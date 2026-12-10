@@ -1,6 +1,6 @@
 # ISP App Starter
 
-Independent React/TypeScript/Vite app with Ant Design and `isp-ui-kit`; custom layout, router, profile, session and RTK Query. Node.js 24, npm, own lockfile. Suitable for EKG/KKD-style apps; backend compatibility requires adaptation.
+Independent React/TypeScript/Vite app with Ant Design and `isp-ui-kit`; custom layout, router, profile, session and RTK Query. Node.js LTS, npm, own lockfile. Suitable for EKG/KKD-style apps; backend compatibility requires adaptation.
 
 ```sh
 npm ci

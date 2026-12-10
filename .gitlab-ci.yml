@@ -1,4 +1,7 @@
-image: node:24-alpine
+default:
+  image:
+    name: node:lts-alpine
+    pull_policy: always
 
 stages: [verify]
 

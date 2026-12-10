@@ -1,6 +1,6 @@
 # Minimal SPA
 
-React + TypeScript + Vite, Node.js 24, npm. No backend or ISP libraries required for the first run.
+React + TypeScript + Vite, Node.js LTS, npm. No backend or ISP libraries required for the first run.
 
 - `npm run check`: types, lint, format and tests.
 - `npm run build`: production assets and `build/version.json`.

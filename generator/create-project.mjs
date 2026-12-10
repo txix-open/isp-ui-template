@@ -338,7 +338,7 @@ export async function createProject(options) {
         ? path.join(templateRoot, 'generator/templates/minimal/AGENTS.md')
         : path.join(source, 'AGENTS.md')
     await copyEntry(instructions, path.join(directory, 'AGENTS.md'), true)
-    const ci = `image: node:24-alpine\n\nstages: [verify]\n\nverify:\n  stage: verify\n${preset === 'isp-admin' ? '  variables:\n    NODE_OPTIONS: --max-old-space-size=4096\n' : ''}  script:\n    - npm ci\n    - npm run check\n    - npm run build\n`
+    const ci = `default:\n  image:\n    name: node:lts-alpine\n    pull_policy: always\n\nstages: [verify]\n\nverify:\n  stage: verify\n${preset === 'isp-admin' ? '  variables:\n    NODE_OPTIONS: --max-old-space-size=4096\n' : ''}  script:\n    - npm ci\n    - npm run check\n    - npm run build\n`
     await writeFile(path.join(directory, '.gitlab-ci.yml'), ci)
     return {
       directory,

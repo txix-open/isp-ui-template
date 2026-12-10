@@ -48,6 +48,14 @@ async function command(args, cwd, environment = {}) {
   })
 }
 
+test('template CI always pulls the current Node LTS image', async () => {
+  const ci = await readFile(path.join(templateRoot, '.gitlab-ci.yml'), 'utf8')
+  assert.match(
+    ci,
+    /^default:\n {2}image:\n {4}name: node:lts-alpine\n {4}pull_policy: always\n/m
+  )
+})
+
 for (const preset of presets) {
   test(`${preset}: nginx port controls the config name, listen and Docker exposure together`, async (t) => {
     const cwd = await workspace(t)
@@ -164,6 +172,13 @@ for (const preset of presets) {
     assert.equal(metadata.name, '@team/project-ui')
     assert.equal(metadata.config.appName, 'Панель «Проект» $HOME <script>')
     assert.equal(metadata.version, '0.1.0')
+    assert.equal(metadata.engines.node, '>=24')
+    assert.equal((await read('.nvmrc')).trim(), 'lts/*')
+    const ci = await read('.gitlab-ci.yml')
+    assert.match(
+      ci,
+      /^default:\n {2}image:\n {4}name: node:lts-alpine\n {4}pull_policy: always\n/m
+    )
     assert.equal(lock.name, metadata.name)
     assert.equal(lock.version, metadata.version)
     assert.equal(lock.packages[''].name, metadata.name)

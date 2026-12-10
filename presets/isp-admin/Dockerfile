@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG NODE_VERSION=24
+ARG NODE_VERSION=lts
 FROM node:${NODE_VERSION}-alpine AS build
 WORKDIR /usr/src/app
 COPY package.json package-lock.json ./

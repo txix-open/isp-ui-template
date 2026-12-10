@@ -138,6 +138,8 @@ test('invalid public paths and booleans fail before starting nginx', async (t) =
 
 test('Docker keeps the original nginx-only runtime and deployment filesystem layout', async () => {
   const docker = await readFile(path.join(projectRoot, 'Dockerfile'), 'utf8')
+  assert.match(docker, /^ARG NODE_VERSION=lts$/m)
+  assert.ok(docker.includes('FROM node:${NODE_VERSION}-alpine AS build'))
   assert.match(docker, /WORKDIR \/usr\/src\/app/)
   assert.match(docker, /FROM nginx:alpine-slim AS final/)
   assert.match(docker, /COPY --from=build \/usr\/src\/app\/build \/opt\/msp\//)
