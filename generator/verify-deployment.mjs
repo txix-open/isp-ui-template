@@ -24,7 +24,8 @@ async function docker(args, allowFailure = false) {
         stderr: error.stderr || ''
       }
     throw new Error(
-      `docker ${args.slice(0, 2).join(' ')} failed:\n${String(error.stderr || error.stdout || error.message).slice(-16000)}`
+      `docker ${args.slice(0, 2).join(' ')} failed:\n${String(error.stderr || error.stdout || error.message).slice(-16000)}`,
+      { cause: error }
     )
   }
 }
