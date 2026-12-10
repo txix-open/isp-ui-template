@@ -24,7 +24,7 @@ The custom section uses teaching POST endpoints under `/api/example/items/`: `li
 - `src/pages/ItemsPage`: search, pagination, forms and deletion confirmation.
 - `src/setup/monaco.ts`: local workers; `demo/`: development backend.
 
-AdminBase owns theme, shell, routing, authentication and profile. Do not wrap it in a second router/session system. Router 6 follows library peers; versions are locked.
+AdminBase owns theme, shell, routing, authentication and profile. Do not wrap it in a second router/session system. Router 7 follows the peers of AdminBase 1.16; versions are locked. Both ISP presets retain `isp-ui-kit` 2.3.4; the 3.x migration is outside this update.
 
 ## Configuration and deployment
 
@@ -32,15 +32,15 @@ AdminBase owns theme, shell, routing, authentication and profile. Do not wrap it
 
 Runtime fields: `APP_TOKEN`, `CLIENT_NAME`, `ENABLE_PASSWORD_LOGIN`, `ENABLE_OAUTH_LOGIN`, `OAUTH_LOGIN_BUTTON_TEXT`; local values may use public `public/config.js`. OAuth requires provider registration/configuration. Default generated title: `package.json` → `config.appName`; demo uses it, production AdminBase design comes from the backend.
 
-Docker preserves `/opt/msp`, nginx config and shell-generated `window.config`. Configure a real API gateway in `cfg/template_cfg.conf`; `PROXY_URL` is dev-only. Runtime `PUBLIC_PATH` can be omitted because the image inherits the build value. See [deployment](docs/deployment.md).
+Docker preserves `/opt/msp`, nginx config and shell-generated `window.config`. Configure a real API gateway in `cfg/8001_project-name.conf`; `PROXY_URL` is dev-only. Runtime `PUBLIC_PATH` can be omitted because the image inherits the build value. See [deployment](docs/deployment.md).
 
 Run `npm run check`, `npm run build`, `npm run preview`. Checks include app/Vite/demo types, lint, format and tests for config, CRUD, validation, permissions, demo logout and shell deployment. Browser verification remains separate.
 
 ## Integration limits
 
-AdminBase includes Monaco and other heavy features; large-chunk warnings remain visible. DOMPurify is overridden to 3.4.17 within major 3 because Monaco 0.55.1 pins an older version; reconsider when upstream updates.
+AdminBase includes Monaco and other heavy features; large-chunk warnings remain visible. DOMPurify is overridden to 3.5.1 within major 3 because Monaco 0.55.1 pins an older version; reconsider when upstream updates. Monaco 0.55 and ReDoc 2 follow AdminBase's peer requirements.
 
-Dev/preview/nginx redirect absolute `/login` into `PUBLIC_PATH` for current AdminBase interceptors; preserve this behind other servers. Router 6 and Mermaid/KaTeX retain low/moderate audit findings in this dependency set. Router 7 requires library peer updates and compatibility checks. Do not force audit fixes that downgrade ISP packages or bypass peers.
+Dev/preview/nginx redirect absolute `/login` into `PUBLIC_PATH` for current AdminBase interceptors; preserve this behind other servers. Check `npm audit` after dependency updates; do not force fixes that downgrade ISP packages or bypass peers.
 
 ## OpenCode
 

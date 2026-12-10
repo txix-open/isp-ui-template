@@ -24,7 +24,8 @@ async function docker(args, allowFailure = false) {
         stderr: error.stderr || ''
       }
     throw new Error(
-      `docker ${args.slice(0, 2).join(' ')} failed:\n${String(error.stderr || error.stdout || error.message).slice(-16000)}`
+      `docker ${args.slice(0, 2).join(' ')} failed:\n${String(error.stderr || error.stdout || error.message).slice(-16000)}`,
+      { cause: error }
     )
   }
 }
@@ -59,6 +60,7 @@ async function verifyHttp({
   publicPath,
   name,
   defaults = false,
+  nginxPort = 8001,
   appName
 }) {
   const container = `isp-ui-${label}-${defaults ? 'defaults' : 'env'}-${id}`
@@ -95,7 +97,7 @@ async function verifyHttp({
     '--network',
     network,
     '-p',
-    '127.0.0.1::8001',
+    `127.0.0.1::${nginxPort}`,
     ...environment,
     image
   ])
@@ -110,7 +112,7 @@ async function verifyHttp({
       ])
     ).stdout
   )
-  const port = inspect['8001/tcp'][0].HostPort
+  const port = inspect[`${nginxPort}/tcp`][0].HostPort
   const origin = `http://127.0.0.1:${port}`
   const base = `${origin}${publicPath}`
   await waitReady(base, container)
@@ -193,7 +195,7 @@ async function verifyHttp({
     'test -f "$1/config.js" && test -x "$1/entrypoint.sh" && test -f "$2"',
     'sh',
     appDirectory,
-    `/etc/nginx/conf.d/${name}.conf`
+    `/etc/nginx/conf.d/${nginxPort}_${name}.conf`
   ])
   await docker(['exec', container, 'nginx', '-t'])
   const node = await docker(
@@ -212,7 +214,7 @@ async function verifyHttp({
       ])
     ).stdout
   )
-  const restartedBase = `http://127.0.0.1:${restarted['8001/tcp'][0].HostPort}${publicPath}`
+  const restartedBase = `http://127.0.0.1:${restarted[`${nginxPort}/tcp`][0].HostPort}${publicPath}`
   await waitReady(restartedBase, container)
   const restartedRuntime = await fetch(`${restartedBase}config.js`)
   assert.equal(restartedRuntime.status, 200)
@@ -251,13 +253,24 @@ try {
       preset: 'minimal',
       label: 'nested',
       publicPath: '/nested/',
+      nginxPort: 9080,
       buildPath: '/nested',
       generatedPath: '/original/'
     },
     { preset: 'isp-app', label: 'app-root', publicPath: '/' },
-    { preset: 'isp-app', label: 'app', publicPath: '/apps/demo/' },
+    {
+      preset: 'isp-app',
+      label: 'app',
+      publicPath: '/apps/demo/',
+      nginxPort: 9081
+    },
     { preset: 'isp-admin', label: 'admin-root', publicPath: '/' },
-    { preset: 'isp-admin', label: 'admin', publicPath: '/admin/' }
+    {
+      preset: 'isp-admin',
+      label: 'admin',
+      publicPath: '/admin/',
+      nginxPort: 9082
+    }
   ]
   for (const scenario of cases) {
     const name = `deploy-${scenario.label}`
@@ -266,6 +279,7 @@ try {
       name,
       title: `Deployment ${scenario.preset}`,
       preset: scenario.preset,
+      nginxPort: scenario.nginxPort,
       ...(scenario.publicPath === '/'
         ? {}
         : { publicPath: scenario.generatedPath || scenario.publicPath }),

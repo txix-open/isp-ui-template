@@ -14,7 +14,7 @@ FROM nginx:alpine-slim AS final
 ARG PUBLIC_PATH=/
 ENV PUBLIC_PATH=$PUBLIC_PATH
 RUN rm -f /etc/nginx/conf.d/default.conf
-COPY cfg/template_cfg.conf /etc/nginx/conf.d/template_cfg.conf
+COPY cfg/8001_project-name.conf /etc/nginx/conf.d/8001_project-name.conf
 COPY --from=build /usr/src/app/build /opt/msp/project-name${PUBLIC_PATH}/
 COPY entrypoint.sh /opt/msp/project-name${PUBLIC_PATH}/entrypoint.sh
 RUN chmod +x "/opt/msp/project-name${PUBLIC_PATH}/entrypoint.sh"

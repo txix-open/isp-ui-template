@@ -26,7 +26,7 @@ async function fixture(t) {
   const sourceNginx = source.match(/^NGINX_SRC="([^"]+)"$/m)?.[1]
   assert.match(sourceRoot, /^\/opt\/msp\/[a-zA-Z0-9._-]+$/)
   assert.ok(sourceNginx.startsWith('/etc/nginx/conf.d/'))
-  const config = path.join(folder, 'nginx.conf')
+  const config = path.join(folder, path.basename(sourceNginx))
   const appRoot = path.join(folder, 'app')
   const script = path.join(folder, 'entrypoint.sh')
   const args = path.join(folder, 'nginx.args')
@@ -141,7 +141,21 @@ test('Docker keeps the original nginx-only runtime and deployment filesystem lay
   assert.match(docker, /WORKDIR \/usr\/src\/app/)
   assert.match(docker, /FROM nginx:alpine-slim AS final/)
   assert.match(docker, /COPY --from=build \/usr\/src\/app\/build \/opt\/msp\//)
-  assert.match(docker, /COPY cfg\/[^\s]+\.conf \/etc\/nginx\/conf\.d\//)
+  const entrypoint = await readFile(
+    path.join(projectRoot, 'entrypoint.sh'),
+    'utf8'
+  )
+  const nginxPort = docker.match(/^EXPOSE (\d+)$/m)[1]
+  const nginxConfig = `${nginxPort}_${entrypoint.match(/^CONFIG_DIR="\/opt\/msp\/([^"$]+)\$\{PUBLIC_PATH\}"$/m)[1]}.conf`
+  assert.ok(
+    docker.includes(`COPY cfg/${nginxConfig} /etc/nginx/conf.d/${nginxConfig}`)
+  )
+  assert.ok(entrypoint.includes(`NGINX_SRC="/etc/nginx/conf.d/${nginxConfig}"`))
+  const nginx = await readFile(
+    path.join(projectRoot, 'cfg', nginxConfig),
+    'utf8'
+  )
+  assert.match(nginx, new RegExp(`listen\\s+${nginxPort};`))
   assert.match(docker, /ENV PUBLIC_PATH=\$PUBLIC_PATH/)
   assert.equal(docker.includes('/docker-entrypoint.d/40-app-config.sh'), false)
   assert.equal(docker.includes('apk add'), false)

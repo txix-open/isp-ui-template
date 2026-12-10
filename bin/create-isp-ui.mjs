@@ -17,6 +17,7 @@ const help = `Create an ISP UI project (Node.js 24)
   --title <title>                      Default: package name
   --public-path </path/>               Default: /; never inferred from names
   --api-upstream <http(s)://host:port>  Enable production nginx proxy
+  --nginx-port <1..65535>              Container nginx port (default: 8001)
   --install                           Run npm ci after creation
   --no-install                        Files only (default)
   --yes                               Skip prompts
@@ -33,7 +34,8 @@ function parseArgs(args) {
     ['name', 'name'],
     ['title', 'title'],
     ['public-path', 'publicPath'],
-    ['api-upstream', 'apiUpstream']
+    ['api-upstream', 'apiUpstream'],
+    ['nginx-port', 'nginxPort']
   ])
   for (let index = 0; index < args.length; index++) {
     const argument = args[index]

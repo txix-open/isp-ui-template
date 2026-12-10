@@ -1,7 +1,7 @@
 {
   "name": "isp-admin-starter",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "node": ">=24 <25"
@@ -22,42 +22,42 @@
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
     "@monaco-editor/react": "^4.7.0",
-    "@reduxjs/toolkit": "^2.13.0",
-    "antd": "^6.6.8",
-    "axios": "^1.20.0",
+    "@reduxjs/toolkit": "^2.16.0",
+    "antd": "^6.7.3",
+    "axios": "^1.22.0",
     "dayjs": "^1.11.23",
-    "isp-admin-ui-kit": "^1.14.1",
+    "isp-admin-ui-kit": "^1.16.0",
     "isp-ui-kit": "^2.3.4",
     "monaco-editor": "^0.55.1",
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3",
-    "react-hook-form": "^7.91.0",
-    "react-redux": "^9.3.0",
-    "react-router-dom": "^6.30.6",
-    "@dagrejs/dagre": "^3.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "react-redux": "^9.3.1",
+    "react-router-dom": "^7.18.7",
+    "@dagrejs/dagre": "^3.1.4",
     "reactflow": "^11.11.4",
-    "redoc": "^2.5.3",
-    "yaml": "^2.9.0"
+    "redoc": "^2.5.4",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@types/node": "^25.0.10",
-    "@types/react": "^19.2.9",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^5.1.2",
-    "vite": "^7.3.1",
-    "typescript": "^5.9.3",
-    "sass": "^1.97.3",
-    "eslint": "^9.39.2",
-    "@eslint/js": "^9.39.2",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "eslint-plugin-react-refresh": "^0.4.26",
-    "globals": "^17.0.0",
-    "typescript-eslint": "^8.53.1",
-    "prettier": "^3.8.1"
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2",
+    "typescript": "^6.0.3",
+    "sass": "^1.109.0",
+    "eslint": "^10.16.0",
+    "@eslint/js": "^10.0.1",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.75.0",
+    "prettier": "^3.10.2"
   },
   "overrides": {
-    "dompurify": "^3.4.17"
+    "dompurify": "^3.5.1"
   },
   "config": {
     "appName": "ISP Admin"

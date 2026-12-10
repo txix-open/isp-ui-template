@@ -86,7 +86,7 @@ Trace actual imports from `index.html`; unused App/HomePage files do not establi
 
 ## Integration constraints
 
-Check installed peers/types: checkouts span React 16/18/19, Ant Design 3/5/6 and Router 6/7. ISP UI requires compatible Ant Design; AdminBase's Router 6 peer contract must be respected. Do not bypass peer validation.
+Check installed peers/types: checkouts span React 16/18/19, Ant Design 3/5/6 and Router 6/7. ISP UI requires compatible Ant Design; respect the router peer contract of the installed AdminBase version. Do not bypass peer validation.
 
 Choose one appropriate data/cache layer rather than importing every project's approach. Confirm each backend's session headers and 401/403 behavior; do not assume shared wire contracts or retry mutations without idempotency guarantees. Page guards, action permissions and backend checks are separate responsibilities.
 

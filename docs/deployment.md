@@ -5,15 +5,15 @@ The generator preserves the original filesystem and startup contract, substituti
 | Part | Contract |
 | --- | --- |
 | Build | Node in `/usr/src/app`; output `/usr/src/app/build` |
-| Runtime | `nginx:alpine-slim`, no Node installation; port 8001 |
+| Runtime | `nginx:alpine-slim`, no Node installation; port 8001 by default |
 | Application | `/opt/msp/project-name${PUBLIC_PATH}/` |
 | Entrypoint | `/opt/msp/project-name${PUBLIC_PATH}/entrypoint.sh` |
-| nginx config | `cfg/template_cfg.conf` → `/etc/nginx/conf.d/template_cfg.conf` |
+| nginx config | `cfg/8001_project-name.conf` → `/etc/nginx/conf.d/8001_project-name.conf` |
 | Runtime config | `config.js` beside `index.html`; public `window.config` |
 | API | `<PUBLIC_PATH>api` rewritten to `/api/`; original proxy headers |
 | SPA | `try_files $uri <PUBLIC_PATH>index.html` |
 
-For `@team/orders-ui`, the generator substitutes `orders-ui` for `project-name` and renames the config to `orders-ui.conf`.
+For `@team/orders-ui`, the generator substitutes `orders-ui` for `project-name` and renames the config to `8001_orders-ui.conf` at the default nginx port 8001. The `--nginx-port` option selects another container port and numeric filename prefix together; for example, `--nginx-port 9080` creates `9080_orders-ui.conf`, with `listen 9080` and `EXPOSE 9080`. Vite dev ports are independent.
 
 ## Base path
 
@@ -64,6 +64,6 @@ Booleans accept `true`/`false`. The shell `json_string` helper safely serializes
 
 ## Verification
 
-In the template repository: `npm run check` and `npm run test:docker`. The container matrix builds all three presets at root and in subdirectories (six images), including a build-arg path override without a trailing slash. Each image runs with default config and explicit Docker env (12 runtime scenarios). Checks cover filesystem paths, exact config values/types/escaping and optional title, SPA/assets/version, API rewrite/headers/body, cache/gzip, login and restart. Invalid booleans, relative paths and a mismatched runtime path must reject startup. Test-owned containers, network and image tags are cleaned up.
+In the template repository: `npm run check` and `npm run test:docker`. The container matrix builds all three presets at root and in subdirectories (six images), including custom nginx ports and a build-arg path override without a trailing slash. Each image runs with default config and explicit Docker env (12 runtime scenarios). Checks cover filesystem paths, exact config values/types/escaping and optional title, SPA/assets/version, API rewrite/headers/body, cache/gzip, login and restart. Invalid booleans, relative paths and a mismatched runtime path must reject startup. Test-owned containers, network and image tags are cleaned up.
 
 Generated applications retain shell deployment tests in `npm run check`; the full container matrix stays in the template repository. Verify each real image against its gateway, API and platform environment.

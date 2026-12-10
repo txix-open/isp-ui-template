@@ -7,6 +7,7 @@ Read the template's `AGENTS.md` and `docs/generator.md` from the repository root
 
 - Select `minimal` for a small SPA, `isp-app` for a custom ISP shell (EKG/KKD-style), or `isp-admin` for AdminBase. Follow an explicit choice; otherwise infer from the requested architecture. The CLI default is `minimal`.
 - Use a new output directory. Directory/package/title and deployment path are independent. Omit `--public-path` unless the user explicitly supplies one; default `/` must never become the directory or package name.
+- Use `--nginx-port` for an explicitly requested container nginx port; default 8001. It controls `listen`, `EXPOSE` and the numeric prefix in `<port>_<project-name>.conf`. Vite dev ports remain independent.
 - Keep `PROXY_URL` (dev) separate from optional `--api-upstream` (production nginx). Confirm actual backend contracts before connecting APIs; use explicit demo mode when a runnable ISP example is requested without a backend.
 
 Example, from the template root:
