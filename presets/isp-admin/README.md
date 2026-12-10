@@ -32,7 +32,7 @@ AdminBase owns theme, shell, routing, authentication and profile. Do not wrap it
 
 Runtime fields: `APP_TOKEN`, `CLIENT_NAME`, `ENABLE_PASSWORD_LOGIN`, `ENABLE_OAUTH_LOGIN`, `OAUTH_LOGIN_BUTTON_TEXT`; local values may use public `public/config.js`. OAuth requires provider registration/configuration. Default generated title: `package.json` → `config.appName`; demo uses it, production AdminBase design comes from the backend.
 
-Docker preserves `/opt/msp`, nginx config and shell-generated `window.config`. Configure a real API gateway in `cfg/template_cfg.conf`; `PROXY_URL` is dev-only. Runtime `PUBLIC_PATH` can be omitted because the image inherits the build value. See [deployment](docs/deployment.md).
+Docker preserves `/opt/msp`, nginx config and shell-generated `window.config`. Configure a real API gateway in `cfg/8001_project-name.conf`; `PROXY_URL` is dev-only. Runtime `PUBLIC_PATH` can be omitted because the image inherits the build value. See [deployment](docs/deployment.md).
 
 Run `npm run check`, `npm run build`, `npm run preview`. Checks include app/Vite/demo types, lint, format and tests for config, CRUD, validation, permissions, demo logout and shell deployment. Browser verification remains separate.
 

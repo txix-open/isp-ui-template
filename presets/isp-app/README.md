@@ -48,7 +48,7 @@ For a section, add API/DTO/cache tags, page, route, menu and page/action permiss
 
 Run `npm run check`, `npm run build`, `npm run preview`. Check covers TypeScript, lint, format and Node tests for access, sessions, return paths, demo API and deployment configuration. Verify login, forms, permissions, failures and subdirectories in a browser.
 
-Docker preserves the original filesystem, nginx config and shell startup; configure a real gateway in `cfg/template_cfg.conf`. See [deployment](docs/deployment.md).
+Docker preserves the original filesystem, nginx config and shell startup; configure a real gateway in `cfg/8001_project-name.conf`. See [deployment](docs/deployment.md).
 
 ISP UI requires Monaco peers and emits editor assets even though this starter does not initialize an editor; adding one requires worker setup. Large-chunk warnings remain visible. DOMPurify uses an override. Product APIs, SSO, WebSocket and domain behavior remain application work.
 

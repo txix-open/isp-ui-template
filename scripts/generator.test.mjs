@@ -49,6 +49,67 @@ async function command(args, cwd, environment = {}) {
 }
 
 for (const preset of presets) {
+  test(`${preset}: nginx port controls the config name, listen and Docker exposure together`, async (t) => {
+    const cwd = await workspace(t)
+    for (const nginxPort of ['8001', 9080, 65535]) {
+      const result = await createProject({
+        directory: `app-${nginxPort}`,
+        cwd,
+        preset,
+        name: '@team/order-ui',
+        nginxPort
+      })
+      const port = Number(nginxPort)
+      assert.equal(result.nginxPort, port)
+      assert.equal(result.nginxConfig, `${port}_order-ui.conf`)
+      const read = (file) => readFile(path.join(result.directory, file), 'utf8')
+      assert.deepEqual(await readdir(path.join(result.directory, 'cfg')), [
+        `${port}_order-ui.conf`
+      ])
+      assert.match(
+        await read(`cfg/${port}_order-ui.conf`),
+        new RegExp(`listen\\s+${port};`)
+      )
+      const docker = await read('Dockerfile')
+      assert.ok(
+        docker.includes(
+          `COPY cfg/${port}_order-ui.conf /etc/nginx/conf.d/${port}_order-ui.conf`
+        )
+      )
+      assert.match(docker, new RegExp(`^EXPOSE ${port}$`, 'm'))
+      assert.ok(
+        (await read('entrypoint.sh')).includes(
+          `/etc/nginx/conf.d/${port}_order-ui.conf`
+        )
+      )
+      assert.ok(
+        (await read('docs/deployment.md')).includes(`cfg/${port}_order-ui.conf`)
+      )
+    }
+  })
+
+  test(`${preset}: project-name keeps the port-prefixed config when source and destination match`, async (t) => {
+    const cwd = await workspace(t)
+    const result = await createProject({
+      directory: 'same-placeholder',
+      cwd,
+      preset,
+      name: 'project-name',
+      apiUpstream: 'http://gateway:9003'
+    })
+    assert.equal(result.nginxConfig, '8001_project-name.conf')
+    assert.deepEqual(await readdir(path.join(result.directory, 'cfg')), [
+      '8001_project-name.conf'
+    ])
+    assert.match(
+      await readFile(
+        path.join(result.directory, 'cfg/8001_project-name.conf'),
+        'utf8'
+      ),
+      /proxy_pass http:\/\/gateway:9003;/
+    )
+  })
+
   test(`${preset}: omitted public path stays at root regardless of directory, package or title`, async (t) => {
     const cwd = await workspace(t)
     const result = await createProject({
@@ -175,13 +236,19 @@ for (const preset of presets) {
       )
     }
     assert.equal(result.deploymentName, 'project-ui')
-    assert.equal(result.nginxConfig, 'project-ui.conf')
+    assert.equal(result.nginxConfig, '8001_project-ui.conf')
+    assert.ok((await read('README.md')).includes('cfg/8001_project-ui.conf'))
+    const deploymentGuide = await read('docs/deployment.md')
+    assert.ok(deploymentGuide.includes('cfg/8001_project-ui.conf'))
+    assert.ok(
+      deploymentGuide.includes('/etc/nginx/conf.d/8001_project-ui.conf')
+    )
     const docker = await read('Dockerfile')
     const entrypoint = await read('entrypoint.sh')
-    const nginx = await read('cfg/project-ui.conf')
+    const nginx = await read('cfg/8001_project-ui.conf')
     assert.ok(
       docker.includes(
-        'COPY cfg/project-ui.conf /etc/nginx/conf.d/project-ui.conf'
+        'COPY cfg/8001_project-ui.conf /etc/nginx/conf.d/8001_project-ui.conf'
       )
     )
     assert.ok(docker.includes('/opt/msp/project-ui${PUBLIC_PATH}/'))
@@ -189,18 +256,31 @@ for (const preset of presets) {
       (docker.match(/^ARG PUBLIC_PATH=\/team\/app\/$/gm) || []).length,
       2
     )
-    assert.ok(entrypoint.includes('/etc/nginx/conf.d/project-ui.conf'))
+    assert.ok(entrypoint.includes('/etc/nginx/conf.d/8001_project-ui.conf'))
     assert.ok(entrypoint.includes('/opt/msp/project-ui${PUBLIC_PATH}'))
     assert.ok(nginx.includes('root  /opt/msp/project-ui/;'))
     assert.equal(nginx.includes('return 502'), false)
-    assert.equal(
-      (await readdir(path.join(result.directory, 'cfg'))).includes(
-        'template_cfg.conf'
-      ),
-      false
-    )
+    assert.deepEqual(await readdir(path.join(result.directory, 'cfg')), [
+      '8001_project-ui.conf'
+    ])
   })
 }
+
+test('port substitution preserves project names containing the template placeholder', async (t) => {
+  const cwd = await workspace(t)
+  const result = await createProject({
+    directory: 'placeholder-substring',
+    cwd,
+    name: 'my-project-name',
+    nginxPort: 9080
+  })
+  assert.equal(result.nginxConfig, '9080_my-project-name.conf')
+  for (const file of ['Dockerfile', 'entrypoint.sh']) {
+    const contents = await readFile(path.join(result.directory, file), 'utf8')
+    assert.ok(contents.includes('/etc/nginx/conf.d/9080_my-project-name.conf'))
+    assert.equal(contents.includes('my-my-project-name'), false)
+  }
+})
 
 test('refuses existing output without modifying files, including an empty directory', async (t) => {
   const cwd = await workspace(t)
@@ -228,7 +308,10 @@ test('validates preset, npm name, title and public path before creating output',
     { preset: '../isp-app' },
     { name: 'BAD NAME' },
     { title: 'bad\nname' },
-    { publicPath: '/../../app/' }
+    { publicPath: '/../../app/' },
+    ...[0, 65536, 1.5, '8001;bad', '', null, '0', '-1', '1e3'].map(
+      (nginxPort) => ({ nginxPort })
+    )
   ]) {
     await assert.rejects(
       createProject({ directory: 'new-app', cwd, ...options })
@@ -288,12 +371,14 @@ test('CLI accepts equals options and a directory with spaces from another cwd', 
       '--title',
       'Название приложения',
       '--public-path=/tools',
+      '--nginx-port=9080',
       '--yes'
     ],
     cwd
   )
   assert.equal(result.code, 0, result.output)
   assert.match(result.output, /npm run dev:demo/)
+  assert.match(result.output, /cfg\/9080_new-app\.conf/)
   assert.equal(
     JSON.parse(
       await readFile(path.join(cwd, 'folder with spaces/package.json'), 'utf8')
@@ -323,6 +408,8 @@ test('CLI help and invalid arguments never create a project', async (t) => {
     [],
     ['new-app', '--unknown'],
     ['new-app', '--preset'],
+    ['new-app', '--nginx-port'],
+    ['new-app', '--nginx-port', '65536'],
     ['new-app', '--install', '--no-install'],
     ['new-app', '--preset', 'wrong']
   ]) {
@@ -359,7 +446,7 @@ test('generator configures explicit API upstream and validates it before writing
   })
   assert.equal(result.apiUpstream, 'http://gateway:9003')
   assert.match(
-    await readFile(path.join(result.directory, 'cfg/my-app.conf'), 'utf8'),
+    await readFile(path.join(result.directory, 'cfg/8001_my-app.conf'), 'utf8'),
     /proxy_pass http:\/\/gateway:9003;/
   )
   for (const apiUpstream of [

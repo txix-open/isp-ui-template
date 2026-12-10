@@ -46,7 +46,7 @@ done
 
 CONFIG_DIR="/opt/msp/project-name${PUBLIC_PATH}"
 CONFIG_PATH="${CONFIG_DIR}config.js"
-NGINX_SRC="/etc/nginx/conf.d/template_cfg.conf"
+NGINX_SRC="/etc/nginx/conf.d/8001_project-name.conf"
 TMP_FILE="${NGINX_SRC}.tmp"
 
 mkdir -p "$CONFIG_DIR"

@@ -14,6 +14,7 @@ node /path/to/isp-ui-template/bin/create-isp-ui.mjs ../orders-ui --preset isp-ap
 | `--name <npm-name>` | Directory basename; scoped names supported |
 | `--title <title>` | Package name; stored in `config.appName` and HTML title |
 | `--public-path /path/` | `/`; normalizes trailing slash |
+| `--nginx-port <1..65535>` | `8001`; nginx container port and config filename prefix |
 | `--api-upstream <origin>` | Optional production proxy; HTTP(S) host/port only |
 | `--install` | Run `npm ci` after generation |
 | `--no-install` | Default: files only |
@@ -35,4 +36,4 @@ npm run build
 
 Use `npm run dev:demo` for ISP demo presets; normal dev/production requires real APIs. Confirm backend contracts before connecting a product.
 
-Deployment uses `/opt/msp/<unscoped-package-name><PUBLIC_PATH>` and `cfg/<unscoped-package-name>.conf`; Dockerfile and entrypoint references are updated together. Production `--api-upstream` is independent of dev `PROXY_URL`. See [deployment](deployment.md).
+Deployment uses `/opt/msp/<unscoped-package-name><PUBLIC_PATH>` and `cfg/<nginx-port>_<unscoped-package-name>.conf`. For `--name order-ui --nginx-port 8001`, the file is `cfg/8001_order-ui.conf`. Dockerfile, nginx `listen`, `EXPOSE` and entrypoint references are updated together. Vite dev ports keep their preset defaults. Production `--api-upstream` is independent of dev `PROXY_URL`. See [deployment](deployment.md).

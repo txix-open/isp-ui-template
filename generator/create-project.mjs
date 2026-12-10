@@ -13,7 +13,11 @@ import { fileURLToPath } from 'node:url'
 
 import { normalizeBasePath } from '../scripts/config.mjs'
 
-import { configureDeployment, normalizeUpstream } from './deployment.mjs'
+import {
+  configureDeployment,
+  normalizeNginxPort,
+  normalizeUpstream
+} from './deployment.mjs'
 
 export const templateRoot = fileURLToPath(new URL('../', import.meta.url))
 export const presets = ['minimal', 'isp-app', 'isp-admin']
@@ -173,6 +177,7 @@ export async function createProject(options) {
     throw new Error('App title must be a single line of 1–120 characters')
   const publicPath = normalizeBasePath(options.publicPath ?? '/')
   const apiUpstream = normalizeUpstream(options.apiUpstream)
+  const nginxPort = normalizeNginxPort(options.nginxPort)
   if (await exists(directory))
     throw new Error(
       `Directory already exists: ${directory}. Choose a new directory; existing files are never overwritten.`
@@ -245,7 +250,8 @@ export async function createProject(options) {
     const deployment = await configureDeployment(directory, {
       name,
       publicPath,
-      apiUpstream
+      apiUpstream,
+      nginxPort
     })
 
     metadata.name = name
@@ -298,11 +304,11 @@ export async function createProject(options) {
         : await readFile(path.join(source, 'README.md'), 'utf8')
     const body = readme
       .replace(/^# .*\r?\n/, '')
-      .replaceAll('cfg/template_cfg.conf', `cfg/${deployment.nginxConfig}`)
+      .replaceAll('cfg/8001_project-name.conf', `cfg/${deployment.nginxConfig}`)
       .trim()
     const command = preset === 'minimal' ? 'npm run dev' : 'npm run dev:demo'
     const port = { minimal: 8000, 'isp-app': 8002, 'isp-admin': 8001 }[preset]
-    const intro = `# ${escapeMarkdown(title)}\n\nPreset: \`${preset}\`. Package: \`${name}\`.\n\n\`\`\`sh\nnpm ci\n${command}\n\`\`\`\n\nOpen http://localhost:${port}${publicPath}. Settings: \`.env\`.\nDefault title: \`package.json → config.appName\`; supported build/runtime settings can override it.\n\nContainer: \`/opt/msp/${deployment.deploymentName}${publicPath}\`. Nginx: \`cfg/${deployment.nginxConfig}\`.\n\nOpenCode: \`isp-add-section\` and \`isp-check-deployment\` are included in \`.opencode/skills\`. Open this directory in OpenCode and request a skill by name.\n\n## Project guide\n\n`
+    const intro = `# ${escapeMarkdown(title)}\n\nPreset: \`${preset}\`. Package: \`${name}\`.\n\n\`\`\`sh\nnpm ci\n${command}\n\`\`\`\n\nOpen http://localhost:${port}${publicPath}. Settings: \`.env\`.\nDefault title: \`package.json → config.appName\`; supported build/runtime settings can override it.\n\nContainer: \`/opt/msp/${deployment.deploymentName}${publicPath}\`. Nginx: \`cfg/${deployment.nginxConfig}\`, container port: ${nginxPort}.\n\nOpenCode: \`isp-add-section\` and \`isp-check-deployment\` are included in \`.opencode/skills\`. Open this directory in OpenCode and request a skill by name.\n\n## Project guide\n\n`
     await writeFile(path.join(directory, 'README.md'), intro + body + '\n')
     await mkdir(path.join(directory, 'docs'), { recursive: true })
     const deploymentGuide = await readFile(
@@ -312,9 +318,14 @@ export async function createProject(options) {
     await writeFile(
       path.join(directory, 'docs/deployment.md'),
       deploymentGuide
-        .replaceAll('cfg/template_cfg.conf', `cfg/${deployment.nginxConfig}`)
+        .replace('port 8001 by default', `port ${nginxPort}`)
+        .replace('-p 8001:8001', `-p 8001:${nginxPort}`)
         .replaceAll(
-          '/etc/nginx/conf.d/template_cfg.conf',
+          'cfg/8001_project-name.conf',
+          `cfg/${deployment.nginxConfig}`
+        )
+        .replaceAll(
+          '/etc/nginx/conf.d/8001_project-name.conf',
           `/etc/nginx/conf.d/${deployment.nginxConfig}`
         )
         .replaceAll(
