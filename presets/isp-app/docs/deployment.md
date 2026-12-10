@@ -22,7 +22,7 @@ For `@team/orders-ui`, the generator substitutes `orders-ui` for `project-name` 
 Vite build, Docker copy destination and runtime must use the same path. `/admin` and `/admin/` are accepted; trailing slashes are normalized. Changing container env alone cannot relocate built assets.
 
 ```sh
-docker build --build-arg PUBLIC_PATH=/admin/ -t my-ui .
+docker build --pull --build-arg PUBLIC_PATH=/admin/ -t my-ui .
 docker run --rm -p 8001:8001 -e APP_TOKEN=public-application-token my-ui
 ```
 
@@ -55,7 +55,7 @@ Booleans accept `true`/`false`. The shell `json_string` helper safely serializes
 
 ## Preserved behavior and optimizations
 
-- One `npm ci`; Node 24, configurable through `NODE_VERSION`.
+- One `npm ci`; the latest Node.js LTS, configurable through `NODE_VERSION` (default: `lts`). Use `docker build --pull` to refresh the LTS base image.
 - Build-only `NODE_OPTIONS=--max-old-space-size=4096` supports the admin bundle.
 - Original `/opt/msp`, nginx paths and shell startup remain.
 - HTML is not cached; assets use gzip and one-week caching under the base path.

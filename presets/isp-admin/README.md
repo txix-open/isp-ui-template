@@ -1,6 +1,6 @@
 # ISP Admin Starter
 
-Independent React/TypeScript/Vite project with `isp-admin-ui-kit` and `isp-ui-kit`. Node.js 24, npm, own lockfile; no dependencies on neighboring checkouts.
+Independent React/TypeScript/Vite project with `isp-admin-ui-kit` and `isp-ui-kit`. Node.js LTS, npm, own lockfile; no dependencies on neighboring checkouts.
 
 ```sh
 npm ci

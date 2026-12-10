@@ -235,13 +235,14 @@ try {
     'run',
     '-d',
     '--rm',
+    '--pull=always',
     '--name',
     gateway,
     '--network',
     network,
     '--network-alias',
     'mock-gateway',
-    'node:24-alpine',
+    'node:lts-alpine',
     'node',
     '-e',
     gatewayCode
@@ -289,6 +290,7 @@ try {
     console.log(`Building ${scenario.preset} for ${scenario.publicPath}...`)
     await docker([
       'build',
+      '--pull',
       ...(scenario.publicPath === '/'
         ? []
         : [

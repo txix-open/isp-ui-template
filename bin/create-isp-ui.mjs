@@ -7,7 +7,7 @@ import {
   presets
 } from '../generator/create-project.mjs'
 
-const help = `Create an ISP UI project (Node.js 24)
+const help = `Create an ISP UI project (Node.js LTS)
 
   npm run create -- <directory> [options]
   node /path/to/isp-ui-template/bin/create-isp-ui.mjs <directory> [options]

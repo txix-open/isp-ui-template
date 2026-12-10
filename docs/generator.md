@@ -1,6 +1,6 @@
 # Project generator
 
-Requires Node.js 24. Run from the template, or invoke its CLI from any directory:
+Requires Node.js LTS. Run from the template, or invoke its CLI from any directory:
 
 ```sh
 npm run create -- ../orders-ui --preset isp-app --title "Orders" --yes

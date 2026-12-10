@@ -1,6 +1,6 @@
 # ISP UI Template
 
-React + TypeScript + Vite, Node.js 24. Root: `minimal`; `presets/isp-app`: custom ISP shell; `presets/isp-admin`: AdminBase. Read only the selected preset's README and AGENTS first; consult detailed docs as needed.
+React + TypeScript + Vite, Node.js LTS. Root: `minimal`; `presets/isp-app`: custom ISP shell; `presets/isp-admin`: AdminBase. Read only the selected preset's README and AGENTS first; consult detailed docs as needed.
 
 **Default `PUBLIC_PATH` is `/`. Change it only when the user explicitly specifies a deployment path. Never infer it from the directory, package name, application title, or routes.**
 
