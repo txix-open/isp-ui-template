@@ -7,7 +7,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks/redux'
 import { authApi } from '../../services/authApi'
 import { sessionStarted } from '../../stores/sessionSlice'
 import type { LoginInput } from '../../types/auth'
-import { isSession, safeReturnPath } from '../../utils/access'
+import { safeReturnPath } from '../../utils/access'
 import { getApiErrorMessage } from '../../utils/apiError'
 
 export default function LoginPage() {
@@ -44,8 +44,6 @@ export default function LoginPage() {
             setError('')
             try {
               const value = await login(input).unwrap()
-              if (!isSession(value))
-                throw new Error('Некорректный ответ авторизации')
               dispatch(sessionStarted(value))
               navigate(target === '/login' ? '/' : target, { replace: true })
             } catch (cause) {

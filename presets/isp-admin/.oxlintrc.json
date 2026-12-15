@@ -8,7 +8,16 @@
   },
   "rules": {
     "typescript/no-explicit-any": "error",
-    "typescript/no-unused-vars": "error"
+    "typescript/no-unused-vars": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/unsupported-syntax": "error",
+    "react/only-export-components": [
+      "error",
+      {
+        "allowConstantExport": true
+      }
+    ]
   },
   "ignorePatterns": [
     "build/**",

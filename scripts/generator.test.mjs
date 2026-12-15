@@ -168,11 +168,24 @@ for (const preset of presets) {
     assert.equal(result.publicPath, '/team/app/')
     const read = (file) => readFile(path.join(result.directory, file), 'utf8')
     const metadata = JSON.parse(await read('package.json'))
+    assert.equal(
+      (await read('.husky/pre-commit')).trim(),
+      'npm exec lint-staged'
+    )
+    assert.ok(metadata.devDependencies.knip)
+    assert.ok(metadata.devDependencies.husky)
+    assert.ok(metadata.devDependencies['lint-staged'])
     assert.match(metadata.scripts.lint, /^oxlint /)
     assert.match(metadata.scripts.format, /^oxfmt /)
     assert.doesNotMatch(metadata.scripts.lint, /bin generator/)
     assert.equal(Boolean(metadata.dependencies.zod), preset !== 'minimal')
-    await read('.oxlintrc.json')
+    assert.doesNotMatch(JSON.stringify(metadata), /eslint|lint:react/i)
+    const lint = JSON.parse(await read('.oxlintrc.json'))
+    assert.equal(lint.rules['react/rules-of-hooks'], 'error')
+    assert.deepEqual(lint.rules['react/only-export-components'], [
+      'error',
+      { allowConstantExport: true }
+    ])
     await read('.oxfmtrc.json')
     const lock = JSON.parse(await read('package-lock.json'))
     assert.equal(metadata.name, '@team/project-ui')
@@ -181,6 +194,8 @@ for (const preset of presets) {
     assert.equal(metadata.engines.node, '>=24')
     assert.equal((await read('.nvmrc')).trim(), 'lts/*')
     const ci = await read('.gitlab-ci.yml')
+    assert.match(ci, /npm run build:ci/)
+    assert.doesNotMatch(metadata.scripts['build:ci'], /typecheck/)
     assert.match(
       ci,
       /^default:\n {2}image:\n {4}name: node:lts-alpine\n {4}pull_policy: always\n/m
@@ -195,6 +210,7 @@ for (const preset of presets) {
       metadata.devDependencies
     )
     assert.equal(metadata.scripts.create, undefined)
+    assert.equal(metadata.scripts['generate:section'], undefined)
     assert.match(await read('.env'), /^PUBLIC_PATH=\/team\/app\/$/m)
     assert.match(await read('.env'), /^PROXY_URL=$/m)
     assert.match(await read('index.html'), /&lt;script&gt;/)

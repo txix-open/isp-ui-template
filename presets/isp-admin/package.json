@@ -11,19 +11,23 @@
     "start": "vite",
     "dev:demo": "vite --mode demo",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
-    "lint": "oxlint --deny-warnings src scripts vite.config.ts demo && npm run lint:react",
+    "lint": "oxlint --deny-warnings src scripts vite.config.ts demo",
     "format": "oxfmt --write src scripts vite.config.ts demo",
     "format:check": "oxfmt --check src scripts vite.config.ts demo",
     "test": "node --test scripts/*.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
-    "build": "npm run typecheck && vite build && node generateVersionFile.cjs",
+    "build": "npm run typecheck && npm run build:ci",
     "preview": "vite preview",
-    "lint:react": "eslint src --max-warnings 0",
-    "lint:fix": "oxlint --fix src scripts vite.config.ts demo && npm run lint:react"
+    "lint:fix": "oxlint --fix src scripts vite.config.ts demo",
+    "build:ci": "vite build && node generateVersionFile.cjs",
+    "check:unused": "knip",
+    "prepare": "husky || true",
+    "test:browser": "node scripts/demo-smoke.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
     "@dagrejs/dagre": "^3.1.4",
+    "@hookform/resolvers": "^7.0.20",
     "@monaco-editor/react": "^4.7.0",
     "@reduxjs/toolkit": "^2.16.0",
     "antd": "^6.7.3",
@@ -36,9 +40,11 @@
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
     "react-redux": "^9.3.1",
+    "react-resizable": "^4.0.2",
     "react-router-dom": "^7.18.7",
     "reactflow": "^11.11.4",
     "redoc": "^2.5.4",
+    "simplebar-react": "^3.3.2",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
@@ -47,20 +53,41 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "eslint": "^10.16.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.8",
+    "husky": "^9.1.7",
+    "knip": "^6.56.0",
+    "lint-staged": "^17.7.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
+    "playwright-core": "^1.66.0",
     "sass": "^1.109.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2",
-    "@typescript-eslint/parser": "^8.75.0"
+    "vite": "^8.4.2"
   },
   "overrides": {
     "dompurify": "^3.5.1"
   },
   "config": {
     "appName": "ISP Admin"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,ts,tsx}": [
+      "oxlint --fix --deny-warnings",
+      "oxfmt --write"
+    ],
+    "*.scss": "oxfmt --write"
+  },
+  "knip": {
+    "entry": [
+      "public/config.js",
+      "scripts/*.d.mts",
+      "demo/*.d.mts"
+    ],
+    "project": [
+      "src/**/*.{ts,tsx,scss,sass}",
+      "scripts/**/*.{ts,mjs,mts}",
+      "*.{ts,cjs}",
+      "public/**/*.js",
+      "demo/**/*.{ts,mjs,mts}"
+    ]
   }
 }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
+import { profileSchema } from '../src/types/auth.ts'
 import {
   hasPermissions,
   isSession,
@@ -9,6 +10,13 @@ import {
 import { parseListParams } from '../src/utils/listParams.ts'
 
 test('permissions distinguish public sections, any and all', () => {
+  const profile = {
+    id: '1',
+    displayName: 'Demo',
+    email: 'demo@example.test',
+    permissions: 'edit'
+  }
+  assert.equal(profileSchema.safeParse(profile).success, false)
   assert.equal(hasPermissions([], []), true)
   assert.equal(hasPermissions([], 'edit'), false)
   assert.equal(hasPermissions(['view'], ['view', 'edit']), true)

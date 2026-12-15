@@ -48,4 +48,13 @@ This preset includes `AGENTS.md`, `.opencode/skills/isp-add-section`, `.opencode
 
 ## Code quality and API contracts
 
-Run `npm run lint` for Oxlint and React-specific ESLint checks, `npm run format` for Oxfmt, then `npm run check` and `npm run build`. Replace the demo Zod schemas in `src/services/items.schema.ts` with the confirmed backend contract. The list, create and update endpoints validate responses before caching. Keep the error message independent of the raw response.
+Run `npm run lint` for Oxlint checks including React Hooks and Fast Refresh, `npm run format` for Oxfmt, then `npm run check` and `npm run build`. Replace the demo Zod schemas in `src/services/items.schema.ts` with the confirmed backend contract. The list, create and update endpoints validate responses before caching. Keep the error message independent of the raw response.
+
+## Independent checks
+
+- `npm run check:unused` runs Knip separately. Review unregistered sections before removing unused code.
+- `npm run test:browser` needs Google Chrome. It runs a private Vite demo under /smoke/ and checks login, validation, creation, search, editing and deletion using Playwright. No live backend is required.
+- Initialize Git before installing dependencies to enable the Husky hook. If Git was initialized later, run `npm run prepare` from the application root.
+- Local builds include type checking. CI runs `npm run check` once before `npm run build:ci`.
+
+ItemForm uses the Zod input schema through React Hook Form. The response schema keeps the server's original name. Loading the items route defers the page module until the user can view it.

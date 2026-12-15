@@ -8,7 +8,7 @@ import {
   type ItemList,
   type ItemStatus
 } from './items.schema'
-export type { Item, ItemInput, ItemList, ItemStatus } from './items.schema'
+export type { Item, ItemInput, ItemList } from './items.schema'
 
 export interface ListParams {
   search: string

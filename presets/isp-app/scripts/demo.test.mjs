@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { createDemoBackend } from '../demo/backend.mjs'
-import { itemListSchema } from '../src/services/items.schema.ts'
+import {
+  itemInputSchema,
+  itemListSchema
+} from '../src/services/items.schema.ts'
 
 function login(backend, email = 'editor@example.test') {
   return backend('/example/auth/login', { email, password: 'demo' }).data.token
@@ -93,4 +96,17 @@ test('list contract accepts demo data and rejects malformed rows', () => {
   const invalid = structuredClone(data)
   invalid.items[0].id = 123
   assert.equal(itemListSchema.safeParse(invalid).success, false)
+})
+
+test('form normalizes the name before checking the demo API limits', () => {
+  const values = { name: '  Пример  ', status: 'active' }
+  assert.equal(itemInputSchema.parse(values).name, 'Пример')
+  assert.equal(
+    itemInputSchema.safeParse({ ...values, name: '  ' }).success,
+    false
+  )
+  assert.equal(
+    itemInputSchema.safeParse({ ...values, name: 'а'.repeat(101) }).success,
+    false
+  )
 })

@@ -18,4 +18,4 @@ Default title: `package.json` → `config.appName`; version: `package.json` → 
 
 OpenCode project skills in `.opencode/skills` provide section and deployment workflows on demand. Generated applications include only application skills; the project-creation skill belongs to the template.
 
-Use Oxlint for general linting, ESLint for React Hooks and Fast Refresh, and Oxfmt for formatting. Run `npm run format` before `npm run check`.
+Use Oxlint for linting, including React Hooks and Fast Refresh, and Oxfmt for formatting. Run `npm run format` before `npm run check`.

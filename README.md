@@ -240,6 +240,48 @@ docker run --rm -p 8001:8001 -e APP_TOKEN=your-public-application-token -e CLIEN
 
 ## Проверки кода и контракты
 
-`npm run lint` запускает Oxlint и отдельные правила ESLint для React Hooks и Fast Refresh. `npm run format` применяет Oxfmt и сортирует импорты. Перед отправкой изменений выполните `npm run check` и `npm run build`.
+`npm run lint` запускает Oxlint, включая проверки React Hooks и Fast Refresh. `npm run format` применяет Oxfmt и сортирует импорты. Перед отправкой изменений выполните `npm run check` и `npm run build`.
 
 В пресетах ISP схемы Zod в `src/services/items.schema.ts` задают формат ответа для списка, создания и изменения записи. RTK Query проверяет ответ до записи в кеш. Для своего API замените учебные схемы по спецификации сервиса. В minimal Zod не требуется.
+
+## Проверка нового приложения
+
+- `npm run check:unused` запускает Knip отдельно. После генерации раздела подключите маршрут и store перед анализом неиспользуемых файлов.
+- `npm run test:browser` в isp-app и isp-admin открывает установленный Google Chrome через Playwright. Команда сама запускает временный демосервер под /smoke/, проверяет вход, валидацию и CRUD, затем останавливает сервер.
+- Для хуков Husky инициализируйте Git перед `npm ci`. Если Git подключили позже, выполните `npm run prepare` в корне приложения.
+- В CI команда `npm run check` уже проверяет типы, поэтому дальше выполняется `npm run build:ci`. Локальная команда `npm run build` сохраняет полную проверку типов. CI шаблона дополнительно создаёт и собирает приложение каждого пресета.
+
+## Создание CRUD-раздела в ISP-приложении
+
+Экспериментальная команда запускается из корня шаблона после `npm ci`. Она создаёт новый каталог `src/modules/Products` с таблицей, формой, схемами Zod, сервисом, правами и компонентом маршрута. Повторный запуск с тем же именем не перезаписывает папку. Для minimal команда недоступна.
+
+Сохраните описание операции в `products.json`. Ниже учебный пример. Перед интеграцией согласуйте пути относительно `api/`, DTO и точные имена прав с бэкендом. В клиент передавайте только публичные настройки.
+
+```json
+{
+  "preset": "isp-app",
+  "name": "Products",
+  "title": "Товары",
+  "paths": {
+    "list": "products/list",
+    "create": "products/create",
+    "update": "products/update",
+    "remove": "products/delete"
+  },
+  "permissions": {
+    "view": "products_view",
+    "create": "products_create",
+    "edit": "products_edit",
+    "remove": "products_delete"
+  }
+}
+```
+
+```sh
+npm run generate:section -- ../orders-ui ./products.json
+```
+
+1. Проверьте `items.schema.ts`, `itemsApi.ts` и поля формы в новом каталоге. Заготовка предполагает POST и структуру справочника выбранного пресета. В isp-app список имеет вид `{ items, total }`, у записи есть статус. В isp-admin список приходит массивом. Генератор не выводит DTO из путей.
+2. Импортируйте `ProductsRoute` из `src/modules/Products/ItemsRoute.tsx` и права из `contract.ts`. Зарегистрируйте страницу в `src/routes/index.tsx` под `PageAccessGuard` с `permissions.view`. В isp-app добавьте пункт меню в `src/layouts/navigation.tsx`. Имена операций RTK Query и теги кеша учитывают имя раздела.
+3. Для isp-admin укажите в JSON пресет `isp-admin`. Зарегистрируйте `productsApi` из нового `itemsApi.ts` в общем `baseSetupStore`. Маршрут и пункт меню задаются через customRouters.
+4. Выполните `npm run check` и `npm run build` в приложении. Проверьте доступ по прямой ссылке, действия с разными правами и обновление списка после записи. Например, если право удаления называется products_delete, значение products_remove не покажет кнопку. Демообработчики и существующие маршруты команда не меняет.

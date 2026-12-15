@@ -6,7 +6,7 @@ import { SessionGuard } from '../components/SessionGuard'
 import { permissions } from '../constants/permissions'
 import { AppLayout } from '../layouts/AppLayout'
 import HomePage from '../pages/HomePage'
-import ItemsPage from '../pages/ItemsPage'
+import { ItemsRoute } from '../pages/ItemsPage/ItemsRoute'
 import LoginPage from '../pages/LoginPage'
 
 export const router = createBrowserRouter(
@@ -23,7 +23,7 @@ export const router = createBrowserRouter(
               path: '/items',
               element: (
                 <PageAccessGuard permission={permissions.view}>
-                  <ItemsPage />
+                  <ItemsRoute />
                 </PageAccessGuard>
               )
             },

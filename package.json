@@ -7,18 +7,20 @@
     "dev": "vite",
     "start": "vite",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
-    "lint": "oxlint --deny-warnings src scripts vite.config.ts bin generator && npm run lint:react",
+    "lint": "oxlint --deny-warnings src scripts vite.config.ts bin generator",
     "format": "oxfmt --write src scripts vite.config.ts bin generator",
     "format:check": "oxfmt --check src scripts vite.config.ts bin generator",
     "test": "node --test scripts/*.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
-    "build": "npm run typecheck && vite build && node generateVersionFile.cjs",
+    "build": "npm run typecheck && npm run build:ci",
     "preview": "vite preview",
     "prepare": "husky || true",
     "create": "node bin/create-isp-ui.mjs",
     "test:docker": "node generator/verify-deployment.mjs",
-    "lint:react": "eslint src --max-warnings 0",
-    "lint:fix": "oxlint --fix src scripts vite.config.ts bin generator && npm run lint:react"
+    "lint:fix": "oxlint --fix src scripts vite.config.ts bin generator",
+    "build:ci": "vite build && node generateVersionFile.cjs",
+    "check:unused": "knip",
+    "generate:section": "node generator/create-section.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -30,28 +32,20 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "eslint": "^10.16.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.8",
     "husky": "^9.1.7",
+    "knip": "^6.56.0",
     "lint-staged": "^17.7.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "sass": "^1.109.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
-    "vite-plugin-svgr": "^5.2.0",
-    "@typescript-eslint/parser": "^8.75.0"
+    "vite-plugin-svgr": "^5.2.0"
   },
   "lint-staged": {
-    "*.{js,jsx,mjs}": [
+    "*.{js,jsx,mjs,ts,tsx}": [
       "oxlint --fix --deny-warnings",
       "oxfmt --write"
-    ],
-    "*.{ts,tsx}": [
-      "oxlint --fix --deny-warnings",
-      "oxfmt --write",
-      "eslint --no-warn-ignored --max-warnings 0"
     ],
     "*.scss": "oxfmt --write"
   },
@@ -60,5 +54,21 @@
   },
   "config": {
     "appName": "ISP UI"
+  },
+  "knip": {
+    "entry": [
+      "public/config.js",
+      "scripts/*.d.mts",
+      "src/constants/headers.ts",
+      "src/types/index.ts"
+    ],
+    "project": [
+      "src/**/*.{ts,tsx,scss,sass}",
+      "scripts/**/*.{ts,mjs,mts}",
+      "*.{ts,cjs}",
+      "public/**/*.js",
+      "bin/**/*.mjs",
+      "generator/**/*.mjs"
+    ]
   }
 }

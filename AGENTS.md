@@ -24,4 +24,6 @@ Write changelog entries in Russian using the KKD-style `## X.Y.Z` and nested cat
 
 OpenCode project skills in `.opencode/skills` provide section and deployment workflows on demand. Generated applications include only application skills; the project-creation skill belongs to the template.
 
-Use Oxlint for general linting, ESLint for React Hooks and Fast Refresh, and Oxfmt for formatting. Run npm run check before delivery.
+Use Oxlint for linting, including React Hooks and Fast Refresh, and Oxfmt for formatting. Run npm run check before delivery.
+
+Run `npm run check:unused` for the standalone Knip report. Keep `npm run build` for local verification. In CI, `npm run build:ci` requires a preceding successful `npm run check`.
