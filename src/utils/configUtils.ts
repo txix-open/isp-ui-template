@@ -3,7 +3,7 @@ interface AppConfig {
   APP_TOKEN: string
 }
 
-export function getConfigProperty<K extends keyof AppConfig>(
+function getConfigProperty<K extends keyof AppConfig>(
   property: K,
   defaultValue: AppConfig[K]
 ): AppConfig[K] {

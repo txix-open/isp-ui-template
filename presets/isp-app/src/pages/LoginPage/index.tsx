@@ -1,13 +1,14 @@
 import { Alert, Button, Card, Form, Input, Typography } from 'antd'
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+
 import { appConfig } from '../../config'
+import { useAppDispatch, useAppSelector } from '../../hooks/redux'
 import { authApi } from '../../services/authApi'
 import { sessionStarted } from '../../stores/sessionSlice'
-import { useAppDispatch, useAppSelector } from '../../hooks/redux'
-import { isSession, safeReturnPath } from '../../utils/access'
-import { getApiErrorMessage } from '../../utils/apiError'
 import type { LoginInput } from '../../types/auth'
+import { safeReturnPath } from '../../utils/access'
+import { getApiErrorMessage } from '../../utils/apiError'
 
 export default function LoginPage() {
   const [login, state] = authApi.useLoginMutation()
@@ -43,8 +44,6 @@ export default function LoginPage() {
             setError('')
             try {
               const value = await login(input).unwrap()
-              if (!isSession(value))
-                throw new Error('Некорректный ответ авторизации')
               dispatch(sessionStarted(value))
               navigate(target === '/login' ? '/' : target, { replace: true })
             } catch (cause) {

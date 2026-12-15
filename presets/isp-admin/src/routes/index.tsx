@@ -1,10 +1,10 @@
-import type { ComponentProps } from 'react'
-import { AdminBase } from 'isp-admin-ui-kit'
 import { DatabaseOutlined } from '@ant-design/icons'
+import { AdminBase } from 'isp-admin-ui-kit'
+import type { ComponentProps } from 'react'
 
 import { PageAccessGuard } from '../components/PageAccessGuard'
 import { permissions } from '../constants/permissions'
-import ItemsPage from '../pages/ItemsPage'
+import { ItemsRoute } from '../pages/ItemsPage/ItemsRoute'
 
 export const routes: NonNullable<
   ComponentProps<typeof AdminBase>['customRouters']
@@ -17,7 +17,7 @@ export const routes: NonNullable<
     icon: <DatabaseOutlined />,
     element: (
       <PageAccessGuard permission={permissions.view}>
-        <ItemsPage />
+        <ItemsRoute />
       </PageAccessGuard>
     )
   }

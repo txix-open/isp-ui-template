@@ -7,9 +7,10 @@ import { Button, Layout, Space, Typography } from 'antd'
 import { LayoutMenu, LayoutSider } from 'isp-ui-kit'
 import { useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+
 import { appConfig } from '../config'
-import { useProfile } from '../hooks/useProfile'
 import { useLogout } from '../hooks/useLogout'
+import { useProfile } from '../hooks/useProfile'
 import { navigation } from './navigation'
 
 export function AppLayout() {

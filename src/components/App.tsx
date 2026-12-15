@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom'
 
 import HomePage from '../pages/HomePage/HomePage'
+
 import './App.scss'
 
 export default function App() {

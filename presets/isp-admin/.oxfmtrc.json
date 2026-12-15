@@ -1,0 +1,15 @@
+{
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "none",
+  "printWidth": 80,
+  "sortImports": true,
+  "ignorePatterns": [
+    "build/**",
+    "public/**",
+    "presets/**",
+    "**/node_modules/**",
+    "**/generated/**",
+    "package-lock.json"
+  ]
+}

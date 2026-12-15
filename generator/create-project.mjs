@@ -12,7 +12,6 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { normalizeBasePath } from '../scripts/config.mjs'
-
 import {
   configureDeployment,
   normalizeNginxPort,
@@ -27,9 +26,8 @@ const files = [
   'vite.config.ts',
   'tsconfig.json',
   'tsconfig.node.json',
-  'eslint.config.js',
-  '.prettierrc',
-  '.prettierignore',
+  '.oxfmtrc.json',
+  '.oxlintrc.json',
   '.gitignore',
   '.nvmrc',
   '.browserslistrc',
@@ -258,13 +256,19 @@ export async function createProject(options) {
     metadata.version = '0.1.0'
     metadata.config = { ...metadata.config, appName: title }
     delete metadata.scripts.create
+    delete metadata.scripts['generate:section']
     delete metadata.scripts['test:docker']
     delete metadata.bin
     if (preset === 'minimal') {
-      metadata.scripts.lint = 'eslint src scripts --max-warnings 0'
-      metadata.scripts.format = 'prettier --write src scripts vite.config.ts'
-      metadata.scripts['format:check'] =
-        'prettier --check src scripts vite.config.ts'
+      metadata.knip.project = metadata.knip.project.filter(
+        (glob) => !glob.startsWith('bin/') && !glob.startsWith('generator/')
+      )
+      for (const script of ['lint', 'lint:fix', 'format', 'format:check']) {
+        metadata.scripts[script] = metadata.scripts[script].replace(
+          ' bin generator',
+          ''
+        )
+      }
     }
     lock.name = name
     lock.version = metadata.version
@@ -338,7 +342,7 @@ export async function createProject(options) {
         ? path.join(templateRoot, 'generator/templates/minimal/AGENTS.md')
         : path.join(source, 'AGENTS.md')
     await copyEntry(instructions, path.join(directory, 'AGENTS.md'), true)
-    const ci = `default:\n  image:\n    name: node:lts-alpine\n    pull_policy: always\n\nstages: [verify]\n\nverify:\n  stage: verify\n${preset === 'isp-admin' ? '  variables:\n    NODE_OPTIONS: --max-old-space-size=4096\n' : ''}  script:\n    - npm ci\n    - npm run check\n    - npm run build\n`
+    const ci = `default:\n  image:\n    name: node:lts-alpine\n    pull_policy: always\n  cache:\n    key: npm-$CI_PROJECT_ID-$CI_COMMIT_REF_SLUG\n    paths: [.npm/]\n\nvariables:\n  npm_config_cache: "$CI_PROJECT_DIR/.npm"\n  HUSKY: "0"\n\nstages: [verify]\n\nverify:\n  stage: verify\n${preset === 'isp-admin' ? '  variables:\n    NODE_OPTIONS: --max-old-space-size=4096\n' : ''}  script:\n    - npm ci\n    - npm run check\n    - npm run build:ci\n`
     await writeFile(path.join(directory, '.gitlab-ci.yml'), ci)
     return {
       directory,

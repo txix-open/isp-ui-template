@@ -1,4 +1,5 @@
 import type { Plugin } from 'vite'
+
 import { createDemoBackend } from './backend.mjs'
 
 export function demoApi(base: string, appName?: string): Plugin {
