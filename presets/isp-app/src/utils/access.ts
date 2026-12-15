@@ -1,4 +1,4 @@
-import type { Session } from '../types/auth'
+import { sessionSchema, type Session } from '../types/auth.ts'
 
 export function hasPermissions(
   granted: readonly string[],
@@ -13,17 +13,7 @@ export function hasPermissions(
 }
 
 export function isSession(value: unknown): value is Session {
-  if (typeof value !== 'object' || value === null) return false
-  return (
-    'token' in value &&
-    typeof value.token === 'string' &&
-    value.token.trim().length > 0 &&
-    /^\P{Cc}+$/u.test(value.token) &&
-    'headerName' in value &&
-    typeof value.headerName === 'string' &&
-    /^x-[a-z0-9-]+$/i.test(value.headerName) &&
-    value.headerName.toLowerCase() !== 'x-application-token'
-  )
+  return sessionSchema.safeParse(value).success
 }
 
 export function safeReturnPath(value: unknown): string {

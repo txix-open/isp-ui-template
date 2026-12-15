@@ -1,7 +1,7 @@
 {
   "name": "isp-app-starter",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.4.0",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -11,49 +11,75 @@
     "start": "vite",
     "dev:demo": "vite --mode demo",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
-    "lint": "eslint src --max-warnings 0",
-    "format": "prettier --write src vite.config.ts demo scripts",
-    "format:check": "prettier --check src vite.config.ts demo scripts",
+    "lint": "oxlint --deny-warnings src scripts vite.config.ts demo",
+    "format": "oxfmt --write src scripts vite.config.ts demo",
+    "format:check": "oxfmt --check src scripts vite.config.ts demo",
     "test": "node --test scripts/*.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
-    "build": "npm run typecheck && vite build && node generateVersionFile.cjs",
-    "preview": "vite preview"
+    "build": "npm run typecheck && npm run build:ci",
+    "preview": "vite preview",
+    "lint:fix": "oxlint --fix src scripts vite.config.ts demo",
+    "build:ci": "vite build && node generateVersionFile.cjs",
+    "check:unused": "knip",
+    "prepare": "husky || true",
+    "test:browser": "node scripts/demo-smoke.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
+    "@hookform/resolvers": "^7.0.20",
+    "@monaco-editor/react": "^4.7.0",
     "@reduxjs/toolkit": "^2.16.0",
     "antd": "^6.7.3",
     "dayjs": "^1.11.23",
     "isp-ui-kit": "^2.3.4",
+    "monaco-editor": "^0.55.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
     "react-redux": "^9.3.1",
-    "@monaco-editor/react": "^4.7.0",
-    "monaco-editor": "^0.55.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "vite": "^8.4.2",
-    "typescript": "^6.0.3",
+    "husky": "^9.1.7",
+    "knip": "^6.56.0",
+    "lint-staged": "^17.7.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "playwright-core": "^1.66.0",
     "sass": "^1.109.0",
-    "eslint": "^10.16.0",
-    "@eslint/js": "^10.0.1",
-    "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17.15.0",
-    "typescript-eslint": "^8.75.0",
-    "prettier": "^3.10.2"
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2"
   },
   "overrides": {
     "dompurify": "^3.5.1"
   },
   "config": {
     "appName": "ISP App"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,ts,tsx}": [
+      "oxlint --fix --deny-warnings",
+      "oxfmt --write"
+    ],
+    "*.scss": "oxfmt --write"
+  },
+  "knip": {
+    "entry": [
+      "public/config.js",
+      "scripts/*.d.mts",
+      "demo/*.d.mts"
+    ],
+    "project": [
+      "src/**/*.{ts,tsx,scss,sass}",
+      "scripts/**/*.{ts,mjs,mts}",
+      "*.{ts,cjs}",
+      "public/**/*.js",
+      "demo/**/*.{ts,mjs,mts}"
+    ]
   }
 }

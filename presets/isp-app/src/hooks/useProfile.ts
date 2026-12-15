@@ -1,6 +1,6 @@
 import { authApi } from '../services/authApi'
-import { useAppSelector } from './redux'
 import { hasPermissions } from '../utils/access'
+import { useAppSelector } from './redux'
 
 export function useProfile() {
   const session = useAppSelector((state) => state.session.current)

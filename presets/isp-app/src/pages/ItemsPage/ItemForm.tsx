@@ -1,10 +1,11 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, Modal, Space, Alert, Select, Form } from 'antd'
 import { FormInput } from 'isp-ui-kit'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useBlocker, useBeforeUnload } from 'react-router-dom'
-import { useCallback } from 'react'
 
+import { itemInputSchema } from '../../services/items.schema'
 import type { Item, ItemInput } from '../../services/itemsApi'
 import { getApiErrorMessage } from '../../utils/apiError'
 
@@ -14,7 +15,7 @@ export function ItemForm({
   onCancel,
   loading
 }: {
-  item?: Item
+  item: Item | undefined
   onSave: (input: ItemInput) => Promise<unknown>
   onCancel: () => void
   loading: boolean
@@ -24,6 +25,7 @@ export function ItemForm({
     handleSubmit,
     formState: { isDirty }
   } = useForm<ItemInput>({
+    resolver: zodResolver(itemInputSchema),
     defaultValues: { name: item?.name || '', status: item?.status || 'active' }
   })
   const [error, setError] = useState('')
@@ -76,7 +78,7 @@ export function ItemForm({
         onSubmit={handleSubmit(async (input) => {
           setError('')
           try {
-            await onSave({ ...input, name: input.name.trim() })
+            await onSave(input)
           } catch (cause) {
             setError(getApiErrorMessage(cause))
           }
@@ -89,10 +91,6 @@ export function ItemForm({
           label="Название"
           aria-label="Название"
           disabled={loading}
-          rules={{
-            validate: (value) => value.trim().length > 0 || 'Введите название',
-            maxLength: { value: 100, message: 'Не более 100 символов' }
-          }}
         />
         <Controller
           control={control}

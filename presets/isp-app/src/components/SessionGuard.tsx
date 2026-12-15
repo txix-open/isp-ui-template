@@ -1,7 +1,8 @@
 import { Button, Result, Spin } from 'antd'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { useProfile } from '../hooks/useProfile'
+
 import { useLogout } from '../hooks/useLogout'
+import { useProfile } from '../hooks/useProfile'
 
 export function SessionGuard() {
   const { session, data, error, isFetching, refetch } = useProfile()

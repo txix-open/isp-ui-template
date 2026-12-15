@@ -1,12 +1,13 @@
-import { createBrowserRouter, Link } from 'react-router-dom'
 import { Result } from 'antd'
-import { SessionGuard } from '../components/SessionGuard'
+import { createBrowserRouter, Link } from 'react-router-dom'
+
 import { PageAccessGuard } from '../components/PageAccessGuard'
-import { AppLayout } from '../layouts/AppLayout'
+import { SessionGuard } from '../components/SessionGuard'
 import { permissions } from '../constants/permissions'
+import { AppLayout } from '../layouts/AppLayout'
 import HomePage from '../pages/HomePage'
+import { ItemsRoute } from '../pages/ItemsPage/ItemsRoute'
 import LoginPage from '../pages/LoginPage'
-import ItemsPage from '../pages/ItemsPage'
 
 export const router = createBrowserRouter(
   [
@@ -22,7 +23,7 @@ export const router = createBrowserRouter(
               path: '/items',
               element: (
                 <PageAccessGuard permission={permissions.view}>
-                  <ItemsPage />
+                  <ItemsRoute />
                 </PageAccessGuard>
               )
             },

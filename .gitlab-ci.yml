@@ -3,6 +3,15 @@ default:
     name: node:lts-alpine
     pull_policy: always
 
+  cache:
+    key: npm-$CI_PROJECT_ID-$CI_COMMIT_REF_SLUG
+    paths:
+      - .npm/
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  HUSKY: "0"
+
 stages: [verify]
 
 minimal:
@@ -10,7 +19,7 @@ minimal:
   script:
     - npm ci
     - npm run check
-    - npm run build
+    - npm run build:ci
 
 isp-admin:
   stage: verify
@@ -20,7 +29,7 @@ isp-admin:
     - cd presets/isp-admin
     - npm ci
     - npm run check
-    - npm run build
+    - npm run build:ci
 
 isp-app:
   stage: verify
@@ -28,4 +37,19 @@ isp-app:
     - cd presets/isp-app
     - npm ci
     - npm run check
-    - npm run build
+    - npm run build:ci
+
+generated:
+  stage: verify
+  parallel:
+    matrix:
+      - PRESET: [minimal, isp-app, isp-admin]
+  variables:
+    NODE_OPTIONS: --max-old-space-size=4096
+  script:
+    - output=$(mktemp -d)
+    - node bin/create-isp-ui.mjs "$output/generated" --preset "$PRESET" --yes
+    - cd "$output/generated"
+    - npm ci
+    - npm run check
+    - npm run build:ci

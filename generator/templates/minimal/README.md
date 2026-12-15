@@ -16,3 +16,5 @@ Add pages/styles/routes, then verify direct URLs. Confirm API contracts before i
 Deployment preserves `/opt/msp/<project><PUBLIC_PATH>`, nginx config and the shell entrypoint that writes runtime config and starts nginx. Production API needs a real gateway; see [deployment](docs/deployment.md).
 
 Git history is not copied. After initializing your repository, run `npm run prepare` to install the local pre-commit hook. Exclude `.env`, `node_modules` and `build`.
+
+Use Oxlint for linting, including React Hooks and Fast Refresh, and Oxfmt for formatting. Run `npm run format` before `npm run check`.

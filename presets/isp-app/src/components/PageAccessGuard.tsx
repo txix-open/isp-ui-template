@@ -1,5 +1,6 @@
 import { Result } from 'antd'
 import type { ReactNode } from 'react'
+
 import { useProfile } from '../hooks/useProfile'
 export function PageAccessGuard({
   permission,

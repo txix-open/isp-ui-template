@@ -1,5 +1,6 @@
 import { DatabaseOutlined, HomeOutlined } from '@ant-design/icons'
 import type { ConfigMenuItemType } from 'isp-ui-kit'
+
 import { permissions } from '../constants/permissions'
 
 export const navigation: ConfigMenuItemType[] = [

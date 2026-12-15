@@ -9,6 +9,7 @@ import { Provider } from 'react-redux'
 
 import { routes } from './routes'
 import { store } from './stores'
+
 import 'antd/dist/reset.css'
 import 'react-resizable/css/styles.css'
 import 'simplebar-react/dist/simplebar.min.css'
