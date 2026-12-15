@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
+
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
-import { demoApi } from './demo/server'
 import { loginRedirect } from './demo/loginRedirect'
+import { demoApi } from './demo/server'
 import { normalizeBasePath } from './scripts/config.mjs'
 
 export default defineConfig(({ mode, command }) => {

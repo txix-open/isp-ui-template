@@ -1,14 +1,15 @@
-import { baseApi } from './baseApi'
 import { apiPaths } from '../constants/apiPaths'
+import { baseApi } from './baseApi'
+import {
+  itemListSchema,
+  itemSchema,
+  type Item,
+  type ItemInput,
+  type ItemList,
+  type ItemStatus
+} from './items.schema'
+export type { Item, ItemInput, ItemList, ItemStatus } from './items.schema'
 
-export type ItemStatus = 'active' | 'archived'
-export interface ItemInput {
-  name: string
-  status: ItemStatus
-}
-export interface Item extends ItemInput {
-  id: string
-}
 export interface ListParams {
   search: string
   status: ItemStatus | ''
@@ -16,11 +17,6 @@ export interface ListParams {
   pageSize: number
   order: 'asc' | 'desc'
 }
-export interface ItemList {
-  items: Item[]
-  total: number
-}
-
 export const itemsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     list: builder.query<ItemList, ListParams>({
@@ -29,6 +25,7 @@ export const itemsApi = baseApi.injectEndpoints({
         method: 'POST',
         body
       }),
+      responseSchema: itemListSchema,
       providesTags: ['Items']
     }),
     create: builder.mutation<Item, ItemInput>({
@@ -37,6 +34,7 @@ export const itemsApi = baseApi.injectEndpoints({
         method: 'POST',
         body
       }),
+      responseSchema: itemSchema,
       invalidatesTags: ['Items']
     }),
     update: builder.mutation<Item, Item>({
@@ -45,6 +43,7 @@ export const itemsApi = baseApi.injectEndpoints({
         method: 'POST',
         body
       }),
+      responseSchema: itemSchema,
       invalidatesTags: ['Items']
     }),
     remove: builder.mutation<void, string>({

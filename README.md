@@ -237,3 +237,9 @@ docker run --rm -p 8001:8001 -e APP_TOKEN=your-public-application-token -e CLIEN
 - [Разработка](docs/development.md) и [деплой](docs/deployment.md) — технические инструкции на английском.
 - [AGENTS.md](AGENTS.md) — короткие правила для агентов; в новом проекте создаётся свой файл.
 - [Правила релизов](docs/releasing.md) — SemVer, формат коммитов и changelog.
+
+## Проверки кода и контракты
+
+`npm run lint` запускает Oxlint и отдельные правила ESLint для React Hooks и Fast Refresh. `npm run format` применяет Oxfmt и сортирует импорты. Перед отправкой изменений выполните `npm run check` и `npm run build`.
+
+В пресетах ISP схемы Zod в `src/services/items.schema.ts` задают формат ответа для списка, создания и изменения записи. RTK Query проверяет ответ до записи в кеш. Для своего API замените учебные схемы по спецификации сервиса. В minimal Zod не требуется.

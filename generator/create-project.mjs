@@ -12,7 +12,6 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { normalizeBasePath } from '../scripts/config.mjs'
-
 import {
   configureDeployment,
   normalizeNginxPort,
@@ -28,8 +27,8 @@ const files = [
   'tsconfig.json',
   'tsconfig.node.json',
   'eslint.config.js',
-  '.prettierrc',
-  '.prettierignore',
+  '.oxfmtrc.json',
+  '.oxlintrc.json',
   '.gitignore',
   '.nvmrc',
   '.browserslistrc',
@@ -261,10 +260,12 @@ export async function createProject(options) {
     delete metadata.scripts['test:docker']
     delete metadata.bin
     if (preset === 'minimal') {
-      metadata.scripts.lint = 'eslint src scripts --max-warnings 0'
-      metadata.scripts.format = 'prettier --write src scripts vite.config.ts'
-      metadata.scripts['format:check'] =
-        'prettier --check src scripts vite.config.ts'
+      for (const script of ['lint', 'lint:fix', 'format', 'format:check']) {
+        metadata.scripts[script] = metadata.scripts[script].replace(
+          ' bin generator',
+          ''
+        )
+      }
     }
     lock.name = name
     lock.version = metadata.version

@@ -11,16 +11,19 @@
     "start": "vite",
     "dev:demo": "vite --mode demo",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
-    "lint": "eslint src --max-warnings 0",
-    "format": "prettier --write src vite.config.ts demo scripts",
-    "format:check": "prettier --check src vite.config.ts demo scripts",
+    "lint": "oxlint --deny-warnings src scripts vite.config.ts demo && npm run lint:react",
+    "format": "oxfmt --write src scripts vite.config.ts demo",
+    "format:check": "oxfmt --check src scripts vite.config.ts demo",
     "test": "node --test scripts/*.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "build": "npm run typecheck && vite build && node generateVersionFile.cjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint:react": "eslint src --max-warnings 0",
+    "lint:fix": "oxlint --fix src scripts vite.config.ts demo && npm run lint:react"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
+    "@dagrejs/dagre": "^3.1.4",
     "@monaco-editor/react": "^4.7.0",
     "@reduxjs/toolkit": "^2.16.0",
     "antd": "^6.7.3",
@@ -34,27 +37,25 @@
     "react-hook-form": "^7.93.0",
     "react-redux": "^9.3.1",
     "react-router-dom": "^7.18.7",
-    "@dagrejs/dagre": "^3.1.4",
     "reactflow": "^11.11.4",
     "redoc": "^2.5.4",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "vite": "^8.4.2",
-    "typescript": "^6.0.3",
-    "sass": "^1.109.0",
     "eslint": "^10.16.0",
-    "@eslint/js": "^10.0.1",
-    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17.15.0",
-    "typescript-eslint": "^8.75.0",
-    "prettier": "^3.10.2"
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "sass": "^1.109.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "@typescript-eslint/parser": "^8.75.0"
   },
   "overrides": {
     "dompurify": "^3.5.1"

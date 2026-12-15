@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+
 import { normalizeBasePath } from './config.mjs'
 
 test('base path supports root and normalizes a subdirectory', () => {

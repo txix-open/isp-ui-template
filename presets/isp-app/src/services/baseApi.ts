@@ -5,10 +5,11 @@ import {
   type FetchArgs,
   type FetchBaseQueryError
 } from '@reduxjs/toolkit/query/react'
+
 import { appConfig } from '../config'
+import { apiPaths } from '../constants/apiPaths'
 import { sessionExpired } from '../stores/sessionSlice'
 import { readSession } from '../utils/session'
-import { apiPaths } from '../constants/apiPaths'
 
 const rawQuery = fetchBaseQuery({
   baseUrl: `${import.meta.env.BASE_URL}api/`,
@@ -44,6 +45,11 @@ const baseQuery: BaseQueryFn<
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery,
+  catchSchemaFailure: () => ({
+    status: 'CUSTOM_ERROR' as const,
+    error: 'INVALID_RESPONSE',
+    data: { message: 'Сервер вернул данные в неожиданном формате' }
+  }),
   tagTypes: ['Profile', 'Items'],
   refetchOnReconnect: true,
   endpoints: () => ({})

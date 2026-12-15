@@ -1,6 +1,6 @@
-import { baseApi } from './baseApi'
 import { apiPaths } from '../constants/apiPaths'
 import type { LoginInput, Profile, Session } from '../types/auth'
+import { baseApi } from './baseApi'
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({

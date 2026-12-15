@@ -1,6 +1,6 @@
-import type { ComponentProps } from 'react'
-import { AdminBase } from 'isp-admin-ui-kit'
 import { DatabaseOutlined } from '@ant-design/icons'
+import { AdminBase } from 'isp-admin-ui-kit'
+import type { ComponentProps } from 'react'
 
 import { PageAccessGuard } from '../components/PageAccessGuard'
 import { permissions } from '../constants/permissions'

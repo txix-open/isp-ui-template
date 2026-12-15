@@ -1,16 +1,12 @@
-import js from '@eslint/js'
-import prettier from 'eslint-config-prettier'
+import parser from '@typescript-eslint/parser'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
-import globals from 'globals'
-import tseslint from 'typescript-eslint'
 
-export default tseslint.config(
-  { ignores: ['node_modules/**', 'build/**', 'presets/**', 'public/**'] },
+// Keep the React compiler checks that go beyond the core hooks rules.
+export default [
   {
     files: ['src/**/*.{ts,tsx}'],
-    extends: [js.configs.recommended, ...tseslint.configs.recommended],
-    languageOptions: { globals: globals.browser },
+    languageOptions: { parser },
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {
       ...reactHooks.configs.recommended.rules,
@@ -19,11 +15,5 @@ export default tseslint.config(
         { allowConstantExport: true }
       ]
     }
-  },
-  {
-    files: ['bin/**/*.mjs', 'generator/**/*.mjs', 'scripts/*.mjs'],
-    extends: [js.configs.recommended],
-    languageOptions: { globals: globals.node }
-  },
-  prettier
-)
+  }
+]

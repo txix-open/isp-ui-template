@@ -6,10 +6,12 @@ import 'dayjs/locale/ru'
 import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { RouterProvider } from 'react-router-dom'
+
 import { appConfig } from './config'
 import { themeConfig } from './config/theme'
 import { router } from './routes'
 import { store } from './stores'
+
 import 'antd/dist/reset.css'
 import './styles.scss'
 

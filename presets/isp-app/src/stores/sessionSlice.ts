@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+
 import type { Session } from '../types/auth'
 import { readSession } from '../utils/session'
 

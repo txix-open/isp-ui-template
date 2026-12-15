@@ -23,3 +23,5 @@ Recipes: `docs/development.md`; CLI: `docs/generator.md`. For deployment changes
 Write changelog entries in Russian using the KKD-style `## X.Y.Z` and nested category bullets from `docs/releasing.md`; keep the user-facing root README in Russian and agent instructions in English. Use Conventional Commits; follow `docs/releasing.md` for version/changelog updates. Generated app versions are independent of the template release.
 
 OpenCode project skills in `.opencode/skills` provide section and deployment workflows on demand. Generated applications include only application skills; the project-creation skill belongs to the template.
+
+Use Oxlint for general linting, ESLint for React Hooks and Fast Refresh, and Oxfmt for formatting. Run npm run check before delivery.

@@ -1,12 +1,13 @@
 import { configureStore, type Middleware } from '@reduxjs/toolkit'
+
 import { baseApi } from '../services/baseApi'
+import { writeSession } from '../utils/session'
 import {
   sessionReducer,
   sessionStarted,
   sessionEnded,
   sessionExpired
 } from './sessionSlice'
-import { writeSession } from '../utils/session'
 
 const sessionMiddleware: Middleware = (api) => (next) => (action) => {
   // Хранение должно завершиться до публикации нового состояния сессии.

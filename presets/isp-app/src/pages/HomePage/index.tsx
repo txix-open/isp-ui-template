@@ -1,7 +1,8 @@
 import { Button, Card, Space, Tag, Typography } from 'antd'
 import { Link } from 'react-router-dom'
-import { useProfile } from '../../hooks/useProfile'
+
 import { permissions } from '../../constants/permissions'
+import { useProfile } from '../../hooks/useProfile'
 
 export default function HomePage() {
   const { data: profile, can } = useProfile()

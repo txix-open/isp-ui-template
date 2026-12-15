@@ -22,3 +22,6 @@ Read README first. React/TypeScript/Vite with ISP UI and AdminBase.
 Browser checks: login, CRUD, viewer access, forbidden direct URLs, errors and subdirectory deployment.
 
 This preset includes its own `.opencode/skills` and `opencode.json` for section/deployment workflows; see `docs/opencode.md`. Preserve these hidden files, `AGENTS.md` and docs when copying it independently. The creation skill belongs to the template.
+
+Use Oxlint for general linting, ESLint for React Hooks and Fast Refresh, and Oxfmt for formatting. Run npm run check before delivery.
+Keep Zod schemas beside the service, infer DTO types and validate RTK Query responses with responseSchema. Never log raw schema failures or return demo data on failure.

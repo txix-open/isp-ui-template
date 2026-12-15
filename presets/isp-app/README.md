@@ -55,3 +55,7 @@ ISP UI requires Monaco peers and emits editor assets even though this starter do
 ## OpenCode
 
 This preset includes `AGENTS.md`, `.opencode/skills/isp-add-section`, `.opencode/skills/isp-check-deployment` and a skills-only `opencode.json`. Include hidden files when copying it into an independent project; no template checkout is required. Open the new directory in OpenCode and request a skill by name. See [OpenCode guide](docs/opencode.md).
+
+## Code quality and API contracts
+
+Run `npm run lint` for Oxlint and React-specific ESLint checks, `npm run format` for Oxfmt, then `npm run check` and `npm run build`. Replace the demo Zod schemas in `src/services/items.schema.ts` with the confirmed backend contract. The list, create and update endpoints validate responses before caching. Keep the error message independent of the raw response.
