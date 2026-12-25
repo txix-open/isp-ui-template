@@ -11,18 +11,19 @@
     "start": "vite",
     "dev:demo": "vite --mode demo",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
-    "lint": "oxlint --deny-warnings src scripts vite.config.ts demo",
-    "format": "oxfmt --write src scripts vite.config.ts demo",
-    "format:check": "oxfmt --check src scripts vite.config.ts demo",
-    "test": "node --test scripts/*.test.mjs",
+    "lint": "oxlint --deny-warnings src scripts vite.config.ts vitest.config.ts playwright.config.ts e2e demo",
+    "format": "oxfmt --write src scripts vite.config.ts vitest.config.ts playwright.config.ts e2e demo",
+    "format:check": "oxfmt --check src scripts vite.config.ts vitest.config.ts playwright.config.ts e2e demo",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "build": "npm run typecheck && npm run build:ci",
     "preview": "vite preview",
-    "lint:fix": "oxlint --fix src scripts vite.config.ts demo",
+    "lint:fix": "oxlint --fix src scripts vite.config.ts vitest.config.ts playwright.config.ts e2e demo",
     "build:ci": "vite build && node generateVersionFile.cjs",
     "check:unused": "knip",
     "prepare": "husky || true",
-    "test:browser": "node scripts/demo-smoke.mjs"
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
@@ -41,6 +42,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -50,10 +52,10 @@
     "lint-staged": "^17.7.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
-    "playwright-core": "^1.66.0",
     "sass": "^1.109.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "dompurify": "^3.5.1"

@@ -5,7 +5,8 @@ Read README first. React/TypeScript/Vite with ISP UI and AdminBase.
 **Default `PUBLIC_PATH` is `/`. Change it only when the user explicitly specifies a deployment path. Never infer it from the directory, package name, application title, or routes.**
 
 - AdminBase owns routing, profile, authentication and shell. Keep one store in `src/stores/index.ts` via `baseSetupStore`; do not add another router, Provider or session.
-- Add section permissions in `src/constants/permissions.ts`, pages in `src/pages`, API in `src/services`, and register API in the store. Add routes/menu in `src/routes/index.tsx`; use `PageAccessGuard` for direct URLs.
+- Add section permissions in `src/constants/permissions.ts`, sections in `src/modules/<Section>`, API in `src/services`, and register API in the store. Add routes/menu in `src/routes/index.tsx`; use `PageAccessGuard` for direct URLs.
+- UI layers: `src/ui` (base components) → `src/components` → `src/modules` (sections) → `src/pages`. Imports point upward only (`ui` may import any higher layer; `pages` imports nothing); downward imports are forbidden; same-layer imports stay inside one section outside `pages`. `npm test` checks the boundaries.
 - Use library `axiosBaseQuery`, typed DTOs and cache tags. `/api/example` is a teaching contract.
 - Forms use React Hook Form + ISP `FormInput`: show server errors, prevent duplicate submissions and confirm unsaved changes.
 - Demo runs only through `npm run dev:demo`. Check installed library types and peers before integration changes; do not use `--legacy-peer-deps`.

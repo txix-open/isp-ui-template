@@ -7,17 +7,18 @@
     "dev": "vite",
     "start": "vite",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
-    "lint": "oxlint --deny-warnings src scripts vite.config.ts bin generator",
-    "format": "oxfmt --write src scripts vite.config.ts bin generator",
-    "format:check": "oxfmt --check src scripts vite.config.ts bin generator",
-    "test": "node --test scripts/*.test.mjs",
+    "lint": "oxlint --deny-warnings src scripts vite.config.ts vitest.config.ts bin generator",
+    "format": "oxfmt --write src scripts vite.config.ts vitest.config.ts bin generator",
+    "format:check": "oxfmt --check src scripts vite.config.ts vitest.config.ts bin generator",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "build": "npm run typecheck && npm run build:ci",
     "preview": "vite preview",
     "prepare": "husky || true",
     "create": "node bin/create-isp-ui.mjs",
     "test:docker": "node generator/verify-deployment.mjs",
-    "lint:fix": "oxlint --fix src scripts vite.config.ts bin generator",
+    "lint:fix": "oxlint --fix src scripts vite.config.ts vitest.config.ts bin generator",
     "build:ci": "vite build && node generateVersionFile.cjs",
     "check:unused": "knip",
     "generate:section": "node generator/create-section.mjs"
@@ -40,7 +41,8 @@
     "sass": "^1.109.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
-    "vite-plugin-svgr": "^5.2.0"
+    "vite-plugin-svgr": "^5.2.0",
+    "vitest": "^5.1.2"
   },
   "lint-staged": {
     "*.{js,jsx,mjs,ts,tsx}": [

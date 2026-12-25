@@ -2,9 +2,11 @@
 
 React + TypeScript + Vite, Node.js LTS. Root: `minimal`; `presets/isp-app`: custom ISP shell; `presets/isp-admin`: AdminBase. Read only the selected preset's README and AGENTS first; consult detailed docs as needed.
 
+- UI layers in `src`: `ui` (base components) → `components` → `modules` (sections) → `pages`. Imports point upward only: `ui` may import `components`, `modules` and `pages`; `components` may import `modules` and `pages`; `modules` may import `pages`; `pages` is terminal and imports nothing, not even its own section. Downward imports are forbidden; same-layer imports in other layers stay inside one section. `scripts/layers.test.mjs` enforces this in every application. Services, stores, hooks, utils, constants, config, types, layouts and routes are shared infrastructure outside the layers.
+
 **Default `PUBLIC_PATH` is `/`. Change it only when the user explicitly specifies a deployment path. Never infer it from the directory, package name, application title, or routes.**
 
-Create projects with `npm run create -- <new-directory> --preset <preset> --yes`. Omit `--public-path` unless explicitly requested. Do not copy the checkout manually. CLI: `bin/create-isp-ui.mjs`; implementation: `generator/create-project.mjs`; tests: `scripts/generator.test.mjs`.
+Create projects with `npm run create -- <new-directory> --preset <preset> --yes`. Omit `--public-path` unless explicitly requested. Do not copy the checkout manually. `--section <contract.json>` adds a CRUD section (ISP presets; preset inferred from the contract); `--verify` runs install+check+build; `--demo` runs the demo smoke test. CLI: `bin/create-isp-ui.mjs`; implementation: `generator/create-project.mjs` and `generator/create-section.mjs`; tests: `scripts/generator.test.mjs` and `scripts/section.test.mjs`.
 
 - Preserve user changes; use npm and the checked-in lockfile.
 - Confirm backend methods, DTOs, authentication and errors before implementing API calls. Never hide failures behind demo data.

@@ -10,15 +10,22 @@ import {
 } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 
+import { test, afterEach } from 'vitest'
+
+const cleanups = []
+afterEach(async () => {
+  const pending = cleanups.splice(0)
+  await Promise.all(pending.map((run) => run()))
+})
+
 const projectRoot = fileURLToPath(new URL('../', import.meta.url))
 
-async function fixture(t) {
+async function fixture() {
   const folder = await mkdtemp(path.join(os.tmpdir(), 'isp-entrypoint-'))
-  t.after(() => rm(folder, { recursive: true, force: true }))
+  cleanups.push(() => rm(folder, { recursive: true, force: true }))
   const source = await readFile(path.join(projectRoot, 'entrypoint.sh'), 'utf8')
   const sourceRoot = source.match(
     /^CONFIG_DIR="([^"$]+)\$\{PUBLIC_PATH\}"$/m
@@ -74,8 +81,8 @@ async function fixture(t) {
 }
 
 for (const prefix of ['/', '/admin', '/team/admin/']) {
-  test(`entrypoint preserves runtime config, PUBLIC_PATH and nginx startup at ${prefix}`, async (t) => {
-    const setup = await fixture(t)
+  test(`entrypoint preserves runtime config, PUBLIC_PATH and nginx startup at ${prefix}`, async () => {
+    const setup = await fixture()
     const result = setup.run(prefix)
     assert.equal(result.status, 0, result.stderr)
     const { value } = await setup.readConfig(prefix)
@@ -99,8 +106,8 @@ for (const prefix of ['/', '/admin', '/team/admin/']) {
   })
 }
 
-test('runtime config preserves quoted Unicode strings and trailing newlines without executing code', async (t) => {
-  const setup = await fixture(t)
+test('runtime config preserves quoted Unicode strings and trailing newlines without executing code', async () => {
+  const setup = await fixture()
   const token = `Пример ' " \\ \t\r\n</script>; window.injected = true;\n\n`
   const result = setup.run('/admin/', {
     APP_TOKEN: token,
@@ -123,13 +130,13 @@ test('runtime config preserves quoted Unicode strings and trailing newlines with
   assert.equal((await setup.readConfig('/admin/')).value.APP_TOKEN, 'new-token')
 })
 
-test('invalid public paths and booleans fail before starting nginx', async (t) => {
+test('invalid public paths and booleans fail before starting nginx', async () => {
   for (const [prefix, env] of [
     ['/admin/', { ENABLE_OAUTH_LOGIN: 'yes' }],
     ['/../bad/', {}],
     ['admin', {}]
   ]) {
-    const setup = await fixture(t)
+    const setup = await fixture()
     const result = setup.run(prefix, env)
     assert.notEqual(result.status, 0)
     await assert.rejects(access(setup.args))

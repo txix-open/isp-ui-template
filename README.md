@@ -238,6 +238,10 @@ docker run --rm -p 8001:8001 -e APP_TOKEN=your-public-application-token -e CLIEN
 - [AGENTS.md](AGENTS.md) — короткие правила для агентов; в новом проекте создаётся свой файл.
 - [Правила релизов](docs/releasing.md) — SemVer, формат коммитов и changelog.
 
+## Слои интерфейса
+
+Файлы интерфейса в `src` раскладываются по слоям: `ui` — базовые компоненты, `components`, `modules` — разделы, `pages` — страницы. Импорт направлен только вверх: `ui` может импортировать `components`, `modules` и `pages`; `components` — `modules` и `pages`; `modules` — `pages`; `pages` — верхний слой и не импортирует ничего, даже своего раздела. Импорт вниз запрещён; в остальных слоях внутри одного слоя импорты разрешены только своего раздела. Общие каталоги (`services`, `stores`, `hooks`, `utils`, `constants`, `config`, `types`, `layouts`, `routes`) доступны из любого слоя. Границы проверяет `npm test` (`scripts/layers.test.mjs`).
+
 ## Проверки кода и контракты
 
 `npm run lint` запускает Oxlint, включая проверки React Hooks и Fast Refresh. `npm run format` применяет Oxfmt и сортирует импорты. Перед отправкой изменений выполните `npm run check` и `npm run build`.
@@ -246,16 +250,17 @@ docker run --rm -p 8001:8001 -e APP_TOKEN=your-public-application-token -e CLIEN
 
 ## Проверка нового приложения
 
-- `npm run check:unused` запускает Knip отдельно. После генерации раздела подключите маршрут и store перед анализом неиспользуемых файлов.
+- `npm run check:unused` запускает Knip отдельно. Генератор разделов сам регистрирует маршрут, меню и store, поэтому сгенерированный код сразу учитывается в анализе.
+- `npm test` запускает юнит- и logic-тесты на Vitest (`scripts/*.test.mjs`); `npm run test:watch` — в режиме наблюдения.
 - `npm run test:browser` в isp-app и isp-admin открывает установленный Google Chrome через Playwright. Команда сама запускает временный демосервер под /smoke/, проверяет вход, валидацию и CRUD, затем останавливает сервер.
 - Для хуков Husky инициализируйте Git перед `npm ci`. Если Git подключили позже, выполните `npm run prepare` в корне приложения.
 - В CI команда `npm run check` уже проверяет типы, поэтому дальше выполняется `npm run build:ci`. Локальная команда `npm run build` сохраняет полную проверку типов. CI шаблона дополнительно создаёт и собирает приложение каждого пресета.
 
 ## Создание CRUD-раздела в ISP-приложении
 
-Экспериментальная команда запускается из корня шаблона после `npm ci`. Она создаёт новый каталог `src/modules/Products` с таблицей, формой, схемами Zod, сервисом, правами и компонентом маршрута. Повторный запуск с тем же именем не перезаписывает папку. Для minimal команда недоступна.
+Экспериментальная команда запускается из корня шаблона после `npm ci`. Она создаёт каталог `src/modules/Products` с таблицей, формой, схемами Zod, сервисом, правами и компонентом маршрута, а также регистрирует маршрут, пункт меню и — в isp-admin — API в `baseSetupStore`. Повторный запуск с тем же именем не перезаписывает папку. Для minimal команда недоступна. Раздел можно создать и сразу при создании проекта: `npm run create -- ../orders-ui --section ./products.json` (пресет берётся из контракта, если `--preset` не задан).
 
-Сохраните описание операции в `products.json`. Ниже учебный пример. Перед интеграцией согласуйте пути относительно `api/`, DTO и точные имена прав с бэкендом. В клиент передавайте только публичные настройки.
+Сохраните описание раздела в `products.json`. Ниже учебный пример с полями. Перед интеграцией согласуйте пути относительно `api/`, DTO и точные имена прав с бэкендом. В клиент передавайте только публичные настройки.
 
 ```json
 {
@@ -273,7 +278,23 @@ docker run --rm -p 8001:8001 -e APP_TOKEN=your-public-application-token -e CLIEN
     "create": "products_create",
     "edit": "products_edit",
     "remove": "products_delete"
-  }
+  },
+  "fields": [
+    { "name": "title", "label": "Название", "type": "text", "required": true, "maxLength": 100, "search": true },
+    { "name": "note", "label": "Заметка", "type": "textarea" },
+    { "name": "price", "label": "Цена", "type": "number", "required": true },
+    { "name": "active", "label": "Активен", "type": "boolean" },
+    {
+      "name": "status",
+      "label": "Статус",
+      "type": "select",
+      "required": true,
+      "options": [
+        { "value": "active", "label": "Активен" },
+        { "value": "archived", "label": "В архиве" }
+      ]
+    }
+  ]
 }
 ```
 
@@ -281,7 +302,8 @@ docker run --rm -p 8001:8001 -e APP_TOKEN=your-public-application-token -e CLIEN
 npm run generate:section -- ../orders-ui ./products.json
 ```
 
-1. Проверьте `items.schema.ts`, `itemsApi.ts` и поля формы в новом каталоге. Заготовка предполагает POST и структуру справочника выбранного пресета. В isp-app список имеет вид `{ items, total }`, у записи есть статус. В isp-admin список приходит массивом. Генератор не выводит DTO из путей.
-2. Импортируйте `ProductsRoute` из `src/modules/Products/ItemsRoute.tsx` и права из `contract.ts`. Зарегистрируйте страницу в `src/routes/index.tsx` под `PageAccessGuard` с `permissions.view`. В isp-app добавьте пункт меню в `src/layouts/navigation.tsx`. Имена операций RTK Query и теги кеша учитывают имя раздела.
-3. Для isp-admin укажите в JSON пресет `isp-admin`. Зарегистрируйте `productsApi` из нового `itemsApi.ts` в общем `baseSetupStore`. Маршрут и пункт меню задаются через customRouters.
-4. Выполните `npm run check` и `npm run build` в приложении. Проверьте доступ по прямой ссылке, действия с разными правами и обновление списка после записи. Например, если право удаления называется products_delete, значение products_remove не покажет кнопку. Демообработчики и существующие маршруты команда не меняет.
+Поля задают Zod-схемы, элементы формы (`isp-ui-kit`) и колонки таблицы. Типы: `text`, `textarea`, `number`, `boolean`, `select` (для него обязателен `options`). Не больше одного поля с `"search": true` — по нему работает поиск, а в isp-app список получает параметр `search`. Без `fields` генерируется заготовка по образцу пресета (со статусом и фильтром). Маршрут по умолчанию — kebab-case имени (`/products`); путь можно задать полем `route`.
+
+1. Проверьте `items.schema.ts`, `itemsApi.ts` и поля формы в новом каталоге. Заготовка предполагает POST и структуру списка выбранного пресета: в isp-app список имеет вид `{ items, total }`, у записи есть `id`; в isp-admin список приходит массивом. Генератор не выводит DTO из путей — согласуйте их с бэкендом.
+2. Маршрут, пункт меню и — в isp-admin — регистрация `productsApi` в `baseSetupStore` уже добавлены. Для isp-admin укажите в JSON пресет `isp-admin`. Проверьте прямую ссылку на раздел и действия с разными правами: если право удаления называется `products_delete`, значение `products_remove` кнопку не покажет.
+3. Выполните `npm run check` и `npm run build` в приложении. Демообработчики и существующие маршруты команда не меняет; сгенерированный раздел работает с реальным API, а не с демо-бэкендом.

@@ -1,6 +1,6 @@
 # Application guide
 
-React + TypeScript + Vite, Node.js LTS. Read README first. Pages: `src/pages`; routes: `src/components/App.tsx`. Add libraries only when needed; minimal requires no ISP packages, Redux or Ant Design.
+React + TypeScript + Vite, Node.js LTS. Read README first. Pages: `src/pages`; routes: `src/App.tsx`. Add libraries only when needed; minimal requires no ISP packages, Redux or Ant Design. UI layers grow with the code: `src/ui` → `src/components` → `src/modules` → `src/pages`; import only upward, keep same-layer imports inside one section and let `pages` import nothing (`npm test` checks the boundaries).
 
 **Default `PUBLIC_PATH` is `/`. Change it only when the user explicitly specifies a deployment path. Never infer it from the directory, package name, application title, or routes.**
 

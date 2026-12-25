@@ -21,7 +21,8 @@ The custom section uses teaching POST endpoints under `/api/example/items/`: `li
 - `src/constants/permissions.ts`: page/action permissions.
 - `src/services/itemsApi.ts`: DTOs, RTK Query and cache invalidation.
 - `src/stores/index.ts`: single store via `baseSetupStore`.
-- `src/pages/ItemsPage`: search, pagination, forms and deletion confirmation.
+- UI layers `src/ui` → `src/components` → `src/modules` → `src/pages`: imports flow upward only (`ui` may import any higher layer); `npm test` checks the boundaries.
+- `src/modules/Items`: search, pagination, forms and deletion confirmation.
 - `src/setup/monaco.ts`: local workers; `demo/`: development backend.
 
 AdminBase owns theme, shell, routing, authentication and profile. Do not wrap it in a second router/session system. Router 7 follows the peers of AdminBase 1.16; versions are locked. Both ISP presets retain `isp-ui-kit` 2.3.4; the 3.x migration is outside this update.

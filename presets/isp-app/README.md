@@ -35,7 +35,8 @@ Sessions use `sessionStorage` per tab and `BASE_URL`. Protected 401 clears sessi
 - `src/routes`, `src/layouts`: basename-aware routes, shell and navigation.
 - `src/stores`: one store/session; `src/services/baseApi.ts`: one `createApi`, extended through `injectEndpoints`.
 - `SessionGuard`: login/profile; `PageAccessGuard`: direct-URL permissions.
-- `src/pages/ItemsPage`: filters, sorting, pagination in URL, CRUD and unsaved-change confirmation.
+- UI layers `src/ui` → `src/components` → `src/modules` → `src/pages`: imports flow upward only (`ui` may import any higher layer); `npm test` checks the boundaries.
+- `src/modules/Items`: filters, sorting, pagination in URL, CRUD and unsaved-change confirmation.
 - `demo`: development backend only.
 
 For a section, add API/DTO/cache tags, page, route, menu and page/action permissions. Register permissions on the backend; hiding menu items does not protect an API.

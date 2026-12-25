@@ -11,7 +11,8 @@ import {
 } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { test } from 'node:test'
+
+import { test, afterEach } from 'vitest'
 
 import {
   createProject,
@@ -19,9 +20,15 @@ import {
   templateRoot
 } from '../generator/create-project.mjs'
 
-async function workspace(t) {
+const cleanups = []
+afterEach(async () => {
+  const pending = cleanups.splice(0)
+  await Promise.all(pending.map((run) => run()))
+})
+
+async function workspace() {
   const folder = await mkdtemp(path.join(os.tmpdir(), 'isp-generator-'))
-  t.after(() => rm(folder, { recursive: true, force: true }))
+  cleanups.push(() => rm(folder, { recursive: true, force: true }))
   return folder
 }
 
@@ -57,8 +64,8 @@ test('template CI always pulls the current Node LTS image', async () => {
 })
 
 for (const preset of presets) {
-  test(`${preset}: nginx port controls the config name, listen and Docker exposure together`, async (t) => {
-    const cwd = await workspace(t)
+  test(`${preset}: nginx port controls the config name, listen and Docker exposure together`, async () => {
+    const cwd = await workspace()
     for (const nginxPort of ['8001', 9080, 65535]) {
       const result = await createProject({
         directory: `app-${nginxPort}`,
@@ -96,8 +103,8 @@ for (const preset of presets) {
     }
   })
 
-  test(`${preset}: project-name keeps the port-prefixed config when source and destination match`, async (t) => {
-    const cwd = await workspace(t)
+  test(`${preset}: project-name keeps the port-prefixed config when source and destination match`, async () => {
+    const cwd = await workspace()
     const result = await createProject({
       directory: 'same-placeholder',
       cwd,
@@ -118,8 +125,8 @@ for (const preset of presets) {
     )
   })
 
-  test(`${preset}: omitted public path stays at root regardless of directory, package or title`, async (t) => {
-    const cwd = await workspace(t)
+  test(`${preset}: omitted public path stays at root regardless of directory, package or title`, async () => {
+    const cwd = await workspace()
     const result = await createProject({
       directory: 'nested/folder-ui',
       cwd,
@@ -155,8 +162,8 @@ for (const preset of presets) {
     assert.ok(instructions.includes('Never infer it from the directory'))
   })
 
-  test(`${preset}: creates an independent project with matching manifest/lock and selected env`, async (t) => {
-    const cwd = await workspace(t)
+  test(`${preset}: creates an independent project with matching manifest/lock and selected env`, async () => {
+    const cwd = await workspace()
     const result = await createProject({
       directory: 'new-app',
       cwd,
@@ -303,8 +310,8 @@ for (const preset of presets) {
   })
 }
 
-test('port substitution preserves project names containing the template placeholder', async (t) => {
-  const cwd = await workspace(t)
+test('port substitution preserves project names containing the template placeholder', async () => {
+  const cwd = await workspace()
   const result = await createProject({
     directory: 'placeholder-substring',
     cwd,
@@ -319,8 +326,8 @@ test('port substitution preserves project names containing the template placehol
   }
 })
 
-test('refuses existing output without modifying files, including an empty directory', async (t) => {
-  const cwd = await workspace(t)
+test('refuses existing output without modifying files, including an empty directory', async () => {
+  const cwd = await workspace()
   await mkdir(path.join(cwd, 'existing'))
   await writeFile(path.join(cwd, 'existing/keep.txt'), 'user work')
   await assert.rejects(
@@ -339,8 +346,8 @@ test('refuses existing output without modifying files, including an empty direct
   assert.deepEqual(await readdir(path.join(cwd, 'empty')), [])
 })
 
-test('validates preset, npm name, title and public path before creating output', async (t) => {
-  const cwd = await workspace(t)
+test('validates preset, npm name, title and public path before creating output', async () => {
+  const cwd = await workspace()
   for (const options of [
     { preset: '../isp-app' },
     { name: 'BAD NAME' },
@@ -357,8 +364,8 @@ test('validates preset, npm name, title and public path before creating output',
   assert.deepEqual(await readdir(cwd), [])
 })
 
-test('rejects output inside source trees, also through a symlinked parent', async (t) => {
-  const cwd = await workspace(t)
+test('rejects output inside source trees, also through a symlinked parent', async () => {
+  const cwd = await workspace()
   await symlink(
     path.join(templateRoot, 'src'),
     path.join(cwd, 'source-link'),
@@ -378,8 +385,8 @@ test('rejects output inside source trees, also through a symlinked parent', asyn
   )
 })
 
-test('concurrent creation cannot overwrite another result', async (t) => {
-  const cwd = await workspace(t)
+test('concurrent creation cannot overwrite another result', async () => {
+  const cwd = await workspace()
   const results = await Promise.allSettled([
     createProject({ directory: 'new-app', cwd, title: 'One' }),
     createProject({ directory: 'new-app', cwd, title: 'Two' })
@@ -398,8 +405,8 @@ test('concurrent creation cannot overwrite another result', async (t) => {
   assert.ok(['One', 'Two'].includes(metadata.config.appName))
 })
 
-test('CLI accepts equals options and a directory with spaces from another cwd', async (t) => {
-  const cwd = await workspace(t)
+test('CLI accepts equals options and a directory with spaces from another cwd', async () => {
+  const cwd = await workspace()
   const result = await command(
     [
       'folder with spaces',
@@ -424,8 +431,8 @@ test('CLI accepts equals options and a directory with spaces from another cwd', 
   )
 })
 
-test('CLI defaults public path to root without deriving it from the output directory', async (t) => {
-  const cwd = await workspace(t)
+test('CLI defaults public path to root without deriving it from the output directory', async () => {
+  const cwd = await workspace()
   const result = await command(
     ['folder-ui', '--name', 'package-ui', '--title', 'App title', '--yes'],
     cwd
@@ -438,8 +445,8 @@ test('CLI defaults public path to root without deriving it from the output direc
   )
 })
 
-test('CLI help and invalid arguments never create a project', async (t) => {
-  const cwd = await workspace(t)
+test('CLI help and invalid arguments never create a project', async () => {
+  const cwd = await workspace()
   assert.equal((await command(['--help'], cwd)).code, 0)
   for (const args of [
     [],
@@ -457,8 +464,8 @@ test('CLI help and invalid arguments never create a project', async (t) => {
   assert.deepEqual(await readdir(cwd), [])
 })
 
-test('failed optional installation preserves the generated project and reports failure', async (t) => {
-  const cwd = await workspace(t)
+test('failed optional installation preserves the generated project and reports failure', async () => {
+  const cwd = await workspace()
   const fakeNpm = path.join(cwd, 'fake-npm.mjs')
   await writeFile(fakeNpm, 'process.exit(23)\n')
   const result = await command(
@@ -474,8 +481,8 @@ test('failed optional installation preserves the generated project and reports f
   assert.equal(metadata.name, 'new-app')
 })
 
-test('generator configures explicit API upstream and validates it before writing output', async (t) => {
-  const cwd = await workspace(t)
+test('generator configures explicit API upstream and validates it before writing output', async () => {
+  const cwd = await workspace()
   const result = await createProject({
     directory: 'my-app',
     cwd,
@@ -497,4 +504,84 @@ test('generator configures explicit API upstream and validates it before writing
     )
   }
   await assert.rejects(readFile(path.join(cwd, 'invalid/package.json')))
+})
+
+test('CLI --section generates the section and infers the preset from the contract', async () => {
+  const cwd = await workspace()
+  const contract = path.join(cwd, 'products.json')
+  await writeFile(
+    contract,
+    JSON.stringify({
+      preset: 'isp-admin',
+      name: 'Orders',
+      title: 'Заявки',
+      paths: {
+        list: 'orders/list',
+        create: 'orders/create',
+        update: 'orders/update',
+        remove: 'orders/delete'
+      },
+      permissions: {
+        view: 'orders_view',
+        create: 'orders_create',
+        edit: 'orders_edit',
+        remove: 'orders_delete'
+      },
+      fields: [{ name: 'number', label: 'Номер', type: 'text', required: true }]
+    })
+  )
+  const result = await command(
+    ['orders-ui', '--title', 'Orders', '--yes', '--section', contract],
+    cwd
+  )
+  assert.equal(result.code, 0, result.output)
+  assert.match(result.output, /Section OrdersRoute: route \/orders/)
+  const store = await readFile(
+    path.join(cwd, 'orders-ui/src/stores/index.ts'),
+    'utf8'
+  )
+  assert.ok(store.includes('baseSetupStore({ itemsApi, ordersApi })'))
+})
+
+test('CLI --section rejects a minimal preset and a preset mismatch before creating output', async () => {
+  const cwd = await workspace()
+  const contract = path.join(cwd, 'products.json')
+  await writeFile(
+    contract,
+    JSON.stringify({
+      preset: 'isp-app',
+      name: 'Products',
+      title: 'Товары',
+      paths: {
+        list: 'products/list',
+        create: 'products/create',
+        update: 'products/update',
+        remove: 'products/delete'
+      },
+      permissions: {
+        view: 'products_view',
+        create: 'products_create',
+        edit: 'products_edit',
+        remove: 'products_delete'
+      }
+    })
+  )
+  for (const args of [
+    ['minimal-ui', '--preset', 'minimal', '--section', contract],
+    ['other-ui', '--preset', 'isp-admin', '--section', contract],
+    ['missing-ui', '--section', path.join(cwd, 'nope.json')]
+  ]) {
+    const result = await command([...args, '--yes'], cwd)
+    assert.notEqual(result.code, 0)
+    assert.match(result.output, /Error:/)
+  }
+  assert.deepEqual(await readdir(cwd), ['products.json'])
+})
+
+test('CLI --demo requires an ISP preset and rejects minimal', async () => {
+  const cwd = await workspace()
+  const result = await command(['minimal-ui', '--yes', '--demo'], cwd)
+  assert.notEqual(result.code, 0)
+  assert.match(result.output, /Demo requires the isp-app or isp-admin preset/)
+  assert.deepEqual(await readdir(cwd), [])
 })

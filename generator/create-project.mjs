@@ -24,6 +24,8 @@ const files = [
   'package.json',
   'package-lock.json',
   'vite.config.ts',
+  'vitest.config.ts',
+  'playwright.config.ts',
   'tsconfig.json',
   'tsconfig.node.json',
   '.oxfmtrc.json',
@@ -38,7 +40,7 @@ const files = [
   '.env.example',
   'generateVersionFile.cjs'
 ]
-const directories = ['src', 'cfg', 'public', 'scripts', '.husky', 'demo']
+const directories = ['src', 'cfg', 'public', 'scripts', '.husky', 'demo', 'e2e']
 const protectedDirectories = [
   ...directories,
   'presets',
@@ -141,7 +143,11 @@ async function copyEntry(source, destination, required = false) {
         name === '_'
       )
         return false
-      if (/^generator.*\.test\.mjs$/.test(name)) return false
+      if (name.endsWith('.test.mjs')) {
+        // Template-tool tests import generator/bin and never ship.
+        const contents = await readFile(entry, 'utf8')
+        if (/\.\.\/(generator|bin)\//.test(contents)) return false
+      }
       if ((await lstat(entry)).isSymbolicLink())
         throw new Error(
           `Cannot copy symlink: ${path.relative(templateRoot, entry)}`
@@ -216,6 +222,7 @@ export async function createProject(options) {
           'package.json',
           'package-lock.json',
           'vite.config.ts',
+          'vitest.config.ts',
           'index.html',
           '.env.example'
         ].includes(file)
@@ -361,14 +368,18 @@ export async function createProject(options) {
   }
 }
 
-export async function installDependencies(directory) {
+function npmCommand(args) {
   const npmCli = process.env.npm_execpath
   const command = npmCli
     ? process.execPath
     : process.platform === 'win32'
       ? 'npm.cmd'
       : 'npm'
-  const args = npmCli ? [npmCli, 'ci'] : ['ci']
+  return { command, args: npmCli ? [npmCli, ...args] : args }
+}
+
+export async function installDependencies(directory) {
+  const { command, args } = npmCommand(['ci'])
   await new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd: directory,
@@ -382,6 +393,27 @@ export async function installDependencies(directory) {
         : reject(
             new Error(
               `npm ci failed with ${signal || `code ${code}`}. Project files preserved; retry npm ci in ${directory}.`
+            )
+          )
+    )
+  })
+}
+
+export async function runScript(directory, script) {
+  const { command, args } = npmCommand(['run', script])
+  await new Promise((resolve, reject) => {
+    const child = spawn(command, args, {
+      cwd: directory,
+      stdio: 'inherit',
+      shell: false
+    })
+    child.on('error', reject)
+    child.on('exit', (code, signal) =>
+      code === 0
+        ? resolve()
+        : reject(
+            new Error(
+              `npm run ${script} failed with ${signal || `code ${code}`}. Project files preserved in ${directory}.`
             )
           )
     )

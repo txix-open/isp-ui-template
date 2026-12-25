@@ -16,8 +16,11 @@ node /path/to/isp-ui-template/bin/create-isp-ui.mjs ../orders-ui --preset isp-ap
 | `--public-path /path/` | `/`; normalizes trailing slash |
 | `--nginx-port <1..65535>` | `8001`; nginx container port and config filename prefix |
 | `--api-upstream <origin>` | Optional production proxy; HTTP(S) host/port only |
+| `--section <contract.json>` | Generate a CRUD section in the new project; ISP presets only |
 | `--install` | Run `npm ci` after generation |
 | `--no-install` | Default: files only |
+| `--verify` | Install, then run `npm run check` and `npm run build`; failure preserves files |
+| `--demo` | ISP presets only; install, then run the demo smoke test (`npm run test:browser`) |
 | `--yes` | Skip interactive prompts |
 | `--help`, `-h` | Usage |
 
@@ -35,5 +38,7 @@ npm run build
 ```
 
 Use `npm run dev:demo` for ISP demo presets; normal dev/production requires real APIs. Confirm backend contracts before connecting a product.
+
+`--section` validates the contract before creating anything, infers the preset from it when `--preset` is omitted, and generates the section after the project exists. A section failure keeps the project and exits non-zero. The contract and `generate:section` details are in the root README. `--verify` and `--demo` imply installation; both stop at the first failing step and preserve project files.
 
 Deployment uses `/opt/msp/<unscoped-package-name><PUBLIC_PATH>` and `cfg/<nginx-port>_<unscoped-package-name>.conf`. For `--name order-ui --nginx-port 8001`, the file is `cfg/8001_order-ui.conf`. Dockerfile, nginx `listen`, `EXPOSE` and entrypoint references are updated together. Vite dev ports keep their preset defaults. Production `--api-upstream` is independent of dev `PROXY_URL`. See [deployment](deployment.md).

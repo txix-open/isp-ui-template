@@ -18,3 +18,4 @@ version.json
 .env.*.local
 coverage/
 .npm/
+.DS_Store

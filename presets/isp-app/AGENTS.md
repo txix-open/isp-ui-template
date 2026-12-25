@@ -5,7 +5,8 @@ Read README first. This application owns its shell, router, session and transpor
 **Default `PUBLIC_PATH` is `/`. Change it only when the user explicitly specifies a deployment path. Never infer it from the directory, package name, application title, or routes.**
 
 - One store in `src/stores`; one `createApi` in `src/services/baseApi.ts`. Extend it with `injectEndpoints` and domain cache tags.
-- Add a section's DTO/API, page, route, menu and permissions together. `SessionGuard` requires login; `PageAccessGuard` checks page access.
+- UI layers: `src/ui` (base components) → `src/components` → `src/modules` (sections) → `src/pages`. Imports point upward only (`ui` may import any higher layer; `pages` imports nothing); downward imports are forbidden; same-layer imports stay inside one section outside `pages`. `npm test` checks the boundaries.
+- Add a section's DTO/API, module in `src/modules/<Section>`, route, menu and permissions together. `SessionGuard` requires login; `PageAccessGuard` checks page access.
 - `/api/example` is a teaching contract; adapt token headers, logout and 401/403 behavior to the actual backend.
 - Sessions use `sessionStorage` scoped by `BASE_URL`; keep profiles in RTK Query and clear its cache on logout.
 - Use ISP UI/Ant Design and React Hook Form. Preserve server errors, prevent duplicate submissions and confirm unsaved changes. Keep filters, pagination and sorting in the URL; reset the page when filters change.

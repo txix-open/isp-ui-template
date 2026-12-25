@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test'
+
+test('demo login, CRUD and list updates', async ({ page }) => {
+  await page.goto('login')
+  await page.locator('input:visible').first().fill('editor@example.test')
+  await page.locator('input[type=password]').fill('demo')
+  await page.locator('input[type=password]').press('Enter')
+  await page.waitForURL((url) => !url.pathname.endsWith('/login'))
+  await page.goto('items')
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true })
+  await button('Создать запись').click()
+  const dialog = page.getByRole('dialog')
+  const field = dialog.getByLabel('Название', { exact: true }).first()
+  await field.fill('   ')
+  await button('Сохранить').click()
+  await expect(dialog.getByText('Введите название').first()).toBeVisible()
+  const name = 'Проверка формы'
+  await field.fill(`  ${name}  `)
+  const sent = page.waitForRequest('**/example/items/create')
+  await button('Сохранить').click()
+  expect((await sent).postDataJSON().name).toBe(name)
+  await expect(dialog).toBeHidden()
+  await page.getByPlaceholder('Поиск по названию').fill(name)
+  const row = page.getByRole('row').filter({ hasText: name })
+  await expect(row).toBeVisible()
+  await row.getByText('Редактировать').click()
+  await field.fill(`${name} 2`)
+  await button('Сохранить').click()
+  await expect(dialog).toBeHidden()
+  await expect(row.getByText(`${name} 2`, { exact: true })).toBeVisible()
+  await row.getByText('Удалить').click()
+  await page
+    .locator('.ant-popconfirm')
+    .getByText('Удалить', { exact: true })
+    .click()
+  await expect(row).toBeHidden()
+})

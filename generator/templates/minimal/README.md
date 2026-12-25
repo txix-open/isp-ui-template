@@ -5,7 +5,7 @@ React + TypeScript + Vite, Node.js LTS, npm. No backend or ISP libraries require
 - `npm run check`: types, lint, format and tests.
 - `npm run build`: production assets and `build/version.json`.
 - `npm run preview`: preview using the same `PUBLIC_PATH`.
-- Pages: `src/pages`; routes: `src/components/App.tsx`. Use `Link` and `BASE_URL`.
+- Pages: `src/pages`; routes: `src/App.tsx`. Use `Link` and `BASE_URL`. UI layers `ui` → `components` → `modules` → `pages` appear as code grows; imports flow upward only.
 
 Add pages/styles/routes, then verify direct URLs. Confirm API contracts before integration; show failures honestly and add dependencies only when needed.
 

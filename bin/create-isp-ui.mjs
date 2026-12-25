@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+import { readFile } from 'node:fs/promises'
 import { createInterface } from 'node:readline/promises'
 
 import {
   createProject,
   installDependencies,
-  presets
+  presets,
+  runScript
 } from '../generator/create-project.mjs'
+import { generateSection, parseContract } from '../generator/create-section.mjs'
 
 const help = `Create an ISP UI project (Node.js LTS)
 
@@ -18,8 +21,11 @@ const help = `Create an ISP UI project (Node.js LTS)
   --public-path </path/>               Default: /; never inferred from names
   --api-upstream <http(s)://host:port>  Enable production nginx proxy
   --nginx-port <1..65535>              Container nginx port (default: 8001)
+  --section <contract.json>            Generate a CRUD section in the new project (ISP presets)
   --install                           Run npm ci after creation
   --no-install                        Files only (default)
+  --verify                            Install, then run npm run check and npm run build
+  --demo                              ISP presets only; run the demo smoke test after install
   --yes                               Skip prompts
   --help, -h                          Usage
 
@@ -35,7 +41,8 @@ function parseArgs(args) {
     ['title', 'title'],
     ['public-path', 'publicPath'],
     ['api-upstream', 'apiUpstream'],
-    ['nginx-port', 'nginxPort']
+    ['nginx-port', 'nginxPort'],
+    ['section', 'section']
   ])
   for (let index = 0; index < args.length; index++) {
     const argument = args[index]
@@ -43,8 +50,18 @@ function parseArgs(args) {
       options.help = true
       continue
     }
-    if (['--install', '--no-install', '--yes'].includes(argument)) {
-      const key = argument === '--yes' ? 'yes' : 'install'
+    if (
+      ['--install', '--no-install', '--yes', '--verify', '--demo'].includes(
+        argument
+      )
+    ) {
+      const key = {
+        '--yes': 'yes',
+        '--install': 'install',
+        '--no-install': 'install',
+        '--verify': 'verify',
+        '--demo': 'demo'
+      }[argument]
       if (seen.has(key)) throw new Error(`Duplicate option: ${argument}`)
       seen.add(key)
       options[key] = argument !== '--no-install'
@@ -77,6 +94,23 @@ async function main() {
     console.log(help)
     return
   }
+  let contract
+  if (options.section) {
+    try {
+      contract = parseContract(
+        JSON.parse(await readFile(options.section, 'utf8'))
+      )
+    } catch (error) {
+      throw new Error(`Section contract: ${error.message}`)
+    }
+    if (options.preset && options.preset !== contract.preset)
+      throw new Error(
+        `Preset mismatch: --preset ${options.preset} vs contract preset ${contract.preset}`
+      )
+    options.preset ??= contract.preset
+    if (options.preset === 'minimal')
+      throw new Error('Sections require the isp-app or isp-admin preset')
+  }
   if (!options.yes && process.stdin.isTTY && process.stdout.isTTY) {
     const prompt = createInterface({
       input: process.stdin,
@@ -106,14 +140,50 @@ async function main() {
   }
   if (!options.directory)
     throw new Error('Specify a new directory. Usage: npm run create -- --help')
+  if (options.demo && (options.preset ?? 'minimal') === 'minimal')
+    throw new Error('Demo requires the isp-app or isp-admin preset')
   const result = await createProject(options)
-  if (options.install) await installDependencies(result.directory)
+  let section
+  if (contract) {
+    try {
+      section = await generateSection({
+        directory: result.directory,
+        contract
+      })
+    } catch (error) {
+      console.error(
+        `Project created in ${result.directory}, but section generation failed: ${error.message}`
+      )
+      process.exitCode = 1
+      return
+    }
+  }
+  if (options.install || options.verify || options.demo) {
+    try {
+      await installDependencies(result.directory)
+      if (options.verify) {
+        await runScript(result.directory, 'check')
+        await runScript(result.directory, 'build')
+      }
+      if (options.demo) await runScript(result.directory, 'test:browser')
+    } catch (error) {
+      console.error(
+        `Project files preserved in ${result.directory}: ${error.message}`
+      )
+      process.exitCode = 1
+      return
+    }
+  }
   console.log(
     `\nCreated ${result.name} (${result.preset}) in ${result.directory}`
   )
+  if (section)
+    console.log(
+      `Section ${section.routeComponent}: route ${section.route}, API ${section.apiName}.`
+    )
   const quote = (value) => `'${value.replace(/'/g, "'\\''")}'`
   console.log(
-    `\n  cd ${quote(result.directory)}\n${options.install ? '' : '  npm ci\n'}  ${result.command}`
+    `\n  cd ${quote(result.directory)}\n${options.install || options.verify || options.demo ? '' : '  npm ci\n'}  ${result.command}`
   )
   console.log(`\n  http://localhost:${result.port}${result.publicPath}`)
   if (result.preset !== 'minimal')

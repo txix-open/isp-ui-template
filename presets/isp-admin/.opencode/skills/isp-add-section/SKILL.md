@@ -7,9 +7,11 @@ Read the application's `AGENTS.md` and inspect its entrypoint, package scripts a
 
 Choose the existing integration path:
 
-- **Minimal:** pages in `src/pages`, routes in `src/components/App.tsx`. Add a data layer or UI library only when the task needs it.
-- **ISP App:** extend `src/services/baseApi.ts` through `injectEndpoints`; add DTOs/cache tags, page, `src/routes` entry, `src/layouts/navigation.tsx` menu and permissions. Reuse its session/profile guards.
-- **ISP Admin:** AdminBase owns shell, router, authentication and profile. Register section API through the existing `baseSetupStore`, routes/menu in `src/routes/index.tsx`, and page access through `PageAccessGuard`. Do not create a second router, store or session.
+- **Minimal:** pages in `src/pages`, routes in `src/App.tsx`. Add a data layer or UI library only when the task needs it.
+- **ISP App:** extend `src/services/baseApi.ts` through `injectEndpoints`; add DTOs/cache tags, section in `src/modules/<Name>`, `src/routes` entry, `src/layouts/navigation.tsx` menu and permissions. Reuse its session/profile guards.
+- **ISP Admin:** AdminBase owns shell, router, authentication and profile. Register section API through the existing `baseSetupStore`, section in `src/modules/<Name>`, routes/menu in `src/routes/index.tsx`, and page access through `PageAccessGuard`. Do not create a second router, store or session.
+
+Keep UI layers `src/ui` (base) → `src/components` → `src/modules` → `src/pages`: imports point upward only (`ui` may import any higher layer; `pages` imports nothing); same-layer imports stay inside one section outside `pages`. `npm test` checks the boundaries.
 
 Confirm real methods, DTOs, auth and 401/403 behavior from the backend contract. `/api/example` is teaching code. Extend it only for explicitly requested demo behavior, never as a silent fallback for failed real requests.
 
