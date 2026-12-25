@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
-import App from './components/App'
+import App from './App'
 import { appConfig } from './utils/configUtils'
 
 window.AppVersion = APP_VERSION

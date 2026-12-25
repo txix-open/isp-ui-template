@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 
 import { PageAccessGuard } from '../components/PageAccessGuard'
 import { permissions } from '../constants/permissions'
-import { ItemsRoute } from '../pages/ItemsPage/ItemsRoute'
+import { ItemsRoute } from '../modules/Items/ItemsRoute'
 
 export const routes: NonNullable<
   ComponentProps<typeof AdminBase>['customRouters']
